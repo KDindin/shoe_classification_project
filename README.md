@@ -97,7 +97,7 @@ Exact strings used in labels, configuration files, model outputs, plots and docu
 | Cropped copy of an existing original | Prefer the original; retain the copy only if justified and documented |
 | Face, address, document or other sensitive information | Create a privacy-safe derivative or exclude |
 
-The full labeling guidelines with examples will live in `docs/labeling_guidelines.md`; the labels applied to the test set are in `data/test_labels.csv`.
+The full labeling guidelines are in `docs/labeling_guidelines.md`; the labels applied to the test set are in `data/test_labels.csv`.
 
 ## 5. Test dataset — own smartphone photographs
 
@@ -182,12 +182,15 @@ The corresponding originals (4000 × 1848) are **not** part of the test set. Nea
 - `data/test_manifest.csv` — one row per image: `image_id,filename,class_name,relative_path,width,height,file_size_bytes,sha256,exif_present,cropped_copy`. `relative_path` is relative to the repository root: `labeled_test_set/<class>/<filename>`.
 - `image_id` runs `P001`–`P209`, ordered by EXIF capture time, then filename.
 
-### 5.6 Still to do on the test set (Phase 1 — before any training)
+### 5.6 Test-set review status (Phase 1 — before any training)
 
-- [ ] Near-duplicate review (burst shots, repeated views of the same physical shoe).
-- [ ] Privacy review; create privacy-safe public copies; strip sensitive EXIF from public copies if required.
-- [ ] Freeze: commit `labeled_test_set/` + `data/test_labels.csv` + `data/test_manifest.csv` → record commit hash in `docs/test_set_freeze.md` → tag `test-set-v1` → verify from a fresh clone.
-- [ ] Keep a private archive of the originals with their original metadata — never in the public repository.
+- [x] Manual labeling — 209 / 209 confirmed (one class per photo, folder = class).
+- [x] Exact duplicate check — 0 duplicates (209 distinct SHA-256 hashes).
+- [x] Near-duplicate review (burst shots, repeated views of the same physical shoe) — **done** (2026-12-20); nothing removed.
+- [x] Privacy review — **done** (2026-12-20); no GPS metadata present (0 / 209).
+- [x] Cropped copies — **4 kept as-is** (decision 2026-12-20; flagged `cropped_copy = yes` in the manifest).
+- [x] Freeze — commit `771abfa`; commit hash recorded in `docs/test_set_freeze.md`; tag `test-set-v1`; verified from a fresh clone.
+- [x] Private archive of the originals with their original metadata — kept off GitHub.
 
 ### 5.7 Independence and freeze policy
 
@@ -196,7 +199,7 @@ The corresponding originals (4000 × 1848) are **not** part of the test set. Nea
 - The frozen phone-test set is evaluated **once, at the end**; final predictions are saved for every reported number.
 - After results are produced the test images and labels are not changed (a genuine annotation problem would be documented transparently, not silently fixed).
 - **Freeze procedure:** a dedicated commit containing the final test images, labels, manifest and labeling rules → commit hash recorded in `docs/test_set_freeze.md` → tag `test-set-v1` → files verified from a fresh clone.
-- **Freeze status: not yet done.** The repository currently has no commits.
+- **Freeze status: FROZEN as `test-set-v1`** (commit `771abfa36d5e4b21cbaf30a7a6104a93e5d9d778`). See `docs/test_set_freeze.md`.
 
 ## 6. Public training data
 
@@ -332,9 +335,8 @@ shoe_classification_project/
 ├── configs/                  # dataset.yaml, scratch_cnn.yaml, resnet18.yaml
 ├── data/
 │   ├── test_labels.csv       # image_id,filename,class_name,status,notes  (209 rows)
-│   ├── test_manifest.csv     # dimensions, size, SHA-256                 (209 rows)
-│   └── labeling_guidelines.md
-├── docs/                     # research_question.md, data_sources.md, data_cleaning.md, test_set_freeze.md, decisions.md
+│   └── test_manifest.csv     # dimensions, size, SHA-256                 (209 rows)
+├── docs/                     # labeling_guidelines.md, test_set_freeze.md, research_question.md, data_sources.md, data_cleaning.md, decisions.md
 ├── notebooks/                # 01_test_dataset_audit, 02_training_dataset_audit, 03_model_training, 04_evaluation
 ├── src/                      # dataset.py, preprocessing.py, models.py, train.py, evaluate.py, calibration.py, selective_prediction.py, utils.py
 ├── experiments/              # experiment_log.csv, notes.md
