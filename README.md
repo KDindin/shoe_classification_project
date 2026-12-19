@@ -1,0 +1,381 @@
+# Shoe Classification Under Real-World Domain Shift
+
+**Course:** DSSC5113 Final Project — Option A: *Can you trust your model outside the lab?*
+
+**Status:** In progress — the own phone-photo test set has been collected and labeled (`labeled_test_set/`, 209 images; labels and manifest in `data/`). No model has been trained yet, so **no result numbers exist**; all metric tables below are marked `TBD` until experiments are completed.
+
+---
+
+## Contents
+
+1. [Project goal](#1-project-goal)
+2. [Research question](#2-research-question)
+3. [Objectives](#3-objectives)
+4. [Task definition — seven classes](#4-task-definition--seven-classes)
+5. [Test dataset — own smartphone photographs](#5-test-dataset--own-smartphone-photographs)
+6. [Public training data](#6-public-training-data)
+7. [Splits and leakage prevention](#7-splits-and-leakage-prevention)
+8. [Preprocessing](#8-preprocessing)
+9. [Models](#9-models)
+10. [Experiments, seeds and metrics](#10-experiments-seeds-and-metrics)
+11. [Results (pending)](#11-results-pending)
+12. [Planned repository layout](#12-planned-repository-layout)
+13. [Environment and compute](#13-environment-and-compute)
+14. [Planned commands](#14-planned-commands)
+15. [Privacy and data handling](#15-privacy-and-data-handling)
+16. [Known limitations and risks](#16-known-limitations-and-risks)
+
+---
+
+## 1. Project goal
+
+Build a seven-class shoe image classifier on **public internet images** and measure how far its performance falls when it is evaluated on **real smartphone photographs** taken by the author. The project also asks whether the model can communicate its uncertainty — through probability calibration (temperature scaling) and selective prediction (abstaining when confidence is low).
+
+The project is deliberately a study of *trustworthiness outside the lab*: the two data domains are kept strictly separate, all modelling decisions are made on public validation data only, and the phone-photo test set is evaluated once at the very end.
+
+## 2. Research question
+
+> **How much does shoe-classification performance decrease when models trained on public internet images are evaluated on real smartphone photographs, and can calibration and selective prediction help the models communicate uncertainty?**
+
+### Hypothesis (written before any experiment)
+
+- A fine-tuned pretrained **ResNet-18** is expected to outperform a **CNN trained from scratch** on the public-image validation set and on the independently collected phone-photo test set.
+- Both models may perform worse on phone photographs because of differences in lighting, camera angle, background, image composition and image quality — i.e. **domain shift**.
+- **Temperature scaling** (fitted on validation data only) may improve confidence calibration (lower ECE).
+- **Selective prediction** may raise accuracy among accepted predictions while reducing the proportion of images for which the model predicts.
+
+These are hypotheses, not assumed findings. The final report must describe what the experiments actually show, including results that contradict the hypotheses and at least one genuine negative result.
+
+## 3. Objectives
+
+1. **Test set first.** Collect, review, label and freeze a test set of **at least 200 of the author's own phone photographs** across the seven classes, before any training begins.
+2. **Two models.** Train a compact **CNN from scratch** and fine-tune a pretrained **ResNet-18** (ImageNet weights) on public training data.
+3. **Domain drop.** Evaluate both models on an in-distribution validation split and on the frozen phone-photo test set; quantify `domain drop = validation macro-F1 − phone-test macro-F1` with a 95% confidence interval.
+4. **Calibration.** Assess calibration with **reliability diagrams and Expected Calibration Error (ECE)** before and after temperature scaling (temperature fitted on validation data only).
+5. **Selective prediction.** Plot coverage against selective accuracy, choose the confidence threshold on validation data only, and report coverage and selective accuracy on the phone test set.
+6. **Failure analysis.** Build a **failure gallery of at least 12 errors**, grouped by cause (lighting, camera angle/viewpoint, background/clutter, look-alike classes, label error).
+7. **Robust comparison.** Run the main comparison with **at least three random seeds** and report the mean and spread of macro-F1.
+8. **Deliverables.** Public GitHub repository (code, configs, pinned requirements, experiment log, saved predictions, own test set), a one-command inference demo, a 1–2 page PDF report and at most 5 defence slides.
+
+## 4. Task definition — seven classes
+
+Exact strings used in labels, configuration files, model outputs, plots and documentation:
+
+| Class ID | `class_name`  | Definition / labeling guidance |
+|---:|---|---|
+| 0 | `ballet_flat` | Flat, ballet-inspired shoe |
+| 1 | `boat_shoe`   | Boat shoe / deck shoe style |
+| 2 | `boot`        | Boot, including the agreed range of boot heights |
+| 3 | `brogue`      | Shoe identified by brogue-style decorative perforations and construction |
+| 4 | `clog`        | Clog-style footwear |
+| 5 | `sandal`      | Open sandal footwear |
+| 6 | `sneaker`     | Athletic or casual sneaker |
+
+### 4.1 Labeling rules
+
+- Assign one image one class only.
+- Label the footwear type shown — not the brand, colour, material or intended activity.
+- If several shoes are visible and all belong to the same class, the image can be retained if the class is clear.
+- If several different classes appear and it is unclear which is the main subject, mark the image for review or exclude it under a documented rule.
+- If the shoe is too small, heavily occluded, blurred or ambiguous to label reliably, mark it for review or exclude it.
+- Do not guess a class from a filename alone.
+- Keep an audit trail for every excluded image and its reason.
+- Resolve labeling disagreements consistently before freezing the test set.
+- A class is never forced onto an image just to increase its count.
+
+### 4.2 Ambiguous cases (how they are handled)
+
+| Situation | Decision |
+|---|---|
+| One clearly visible shoe | **Include** |
+| Several shoes of the same class | **Include** if the class is clear |
+| Ordinary objects nearby; complex indoor/outdoor background; natural shadows or uneven lighting | **Usually include** — real background variation *is* the domain shift being studied |
+| Multiple shoe classes, unclear main subject | Review or exclude |
+| Shoe too small to identify | Exclude |
+| Severe blur or corruption | Exclude |
+| Partially occluded but identifiable | Review; include only if the label remains reliable |
+| Cropped copy of an existing original | Prefer the original; retain the copy only if justified and documented |
+| Face, address, document or other sensitive information | Create a privacy-safe derivative or exclude |
+
+The full labeling guidelines with examples will live in `docs/labeling_guidelines.md`; the labels applied to the test set are in `data/test_labels.csv`.
+
+## 5. Test dataset — own smartphone photographs
+
+The test set consists **only** of the author's own real smartphone photographs. It contains no public-dataset images, no synthetic images, and no images used for training, validation, threshold selection or temperature fitting.
+
+### 5.1 Labeled test set structure (`labeled_test_set/`)
+
+The test set is the folder `labeled_test_set/`, organised into **one subfolder per class** (the exact class names from section 4). Each photo sits in the folder of the class assigned to it by manual labeling.
+
+```text
+labeled_test_set/
+├── ballet_flat/    26 .jpg
+├── boat_shoe/      20 .jpg
+├── boot/           64 .jpg
+├── brogue/         28 .jpg
+├── clog/           25 .jpg
+├── sandal/         10 .jpg
+└── sneaker/        36 .jpg
+```
+
+Total: **209 images**, all JPEG (`.jpg`), ≈ 397.7 MB. Filenames are the original Samsung camera filenames (`20261216_HHMMSS.jpg`); no file was renamed.
+
+### 5.2 Verified inventory of `labeled_test_set/`
+
+Counts below were produced by reading every file directly (JPEG header, EXIF, SHA-256), not estimated.
+
+| Class | Images | Share |
+|---|---:|---:|
+| `boot` | 64 | 30.6 % |
+| `sneaker` | 36 | 17.2 % |
+| `brogue` | 28 | 13.4 % |
+| `ballet_flat` | 26 | 12.4 % |
+| `clog` | 25 | 12.0 % |
+| `boat_shoe` | 20 | 9.6 % |
+| `sandal` | 10 | 4.8 % |
+| **Total** | **209** | **100 %** |
+
+| Property | Value |
+|---|---|
+| Files | 209 |
+| Format / extension | JPEG / `.jpg` (all 209 readable; complete JPEG streams) |
+| Color mode | RGB |
+| Camera (EXIF Make / Model) | samsung / Galaxy S23 FE (all 209) |
+| Capture date (EXIF) | 2026-12-16, 20:27:25 – 21:42:29 |
+| Resolution | 4000 × 1848 for 204 images; 5 non-standard: 1479 × 720, 1848 × 2049, 1393 × 3981, 1593 × 3962, 1848 × 3185 |
+| EXIF metadata present | 209 / 209 |
+| GPS metadata present | 0 |
+| Exact duplicates (same SHA-256) | 0 |
+| Same filename in two classes | 0 |
+| Shared capture timestamps (EXIF) | 0 |
+
+### 5.3 Integrity checks
+
+| Check | Result |
+|---|---|
+| Every image has exactly one allowed class (one of the 7 folder names) | ✅ 209 / 209 |
+| Every image is inside its class folder | ✅ 209 / 209 |
+| No empty class folder | ✅ all 7 classes populated |
+| Total labeled images ≥ 200 | ✅ **209** |
+| No exact duplicate files (SHA-256) | ✅ 209 distinct hashes |
+| No file appears in two classes | ✅ |
+| Manifest paths resolve on disk | ✅ 209 / 209 |
+| Manifest counts and byte sums match the disk | ✅ 397.7 MB both |
+| `image_id`s unique and consistent across labels and manifest | ✅ P001–P209 |
+
+### 5.4 Cropped copies (4 files flagged in the manifest)
+
+Four images in `labeled_test_set/` are **cropped copies** — recognizable by the `(1)` suffix and by a non-4000 × 1848 resolution. They carry the same capture time as one another and are flagged `cropped_copy = yes` in `data/test_manifest.csv`:
+
+| `image_id` | Class folder | File | Dimensions | Capture time |
+|---|---|---|---|---:|
+| P197 | `sneaker` | `20261216_212925(1).jpg` | 1848 × 3185 | 21:29:25 |
+| P199 | `boot` | `20261216_213113(1).jpg` | 1848 × 2049 | 21:31:13 |
+| P200 | `clog` | `20261216_213309(1).jpg` | 1393 × 3981 | 21:33:09 |
+| P201 | `clog` | `20261216_213311(1).jpg` | 1593 × 3962 | 21:33:11 |
+
+The corresponding originals (4000 × 1848) are **not** part of the test set. Near-duplicates caused by burst shots or repeated views of the same physical shoe still need a manual review — file hashes alone cannot find them. The planning target was ~30 images per class; class balance is uneven (sandal 10, boot 64) but the hard requirement is met.
+
+### 5.5 Generated files
+
+- `data/test_labels.csv` — one row per image: `image_id,filename,class_name,status,notes` (status `confirmed` for all 209).
+- `data/test_manifest.csv` — one row per image: `image_id,filename,class_name,relative_path,width,height,file_size_bytes,sha256,exif_present,cropped_copy`. `relative_path` is relative to the repository root: `labeled_test_set/<class>/<filename>`.
+- `image_id` runs `P001`–`P209`, ordered by EXIF capture time, then filename.
+
+### 5.6 Still to do on the test set (Phase 1 — before any training)
+
+- [ ] Near-duplicate review (burst shots, repeated views of the same physical shoe).
+- [ ] Privacy review; create privacy-safe public copies; strip sensitive EXIF from public copies if required.
+- [ ] Freeze: commit `labeled_test_set/` + `data/test_labels.csv` + `data/test_manifest.csv` → record commit hash in `docs/test_set_freeze.md` → tag `test-set-v1` → verify from a fresh clone.
+- [ ] Keep a private archive of the originals with their original metadata — never in the public repository.
+
+### 5.7 Independence and freeze policy
+
+- Phone-test images are never used for training, augmentation, validation, hyperparameter tuning, architecture selection, threshold selection or temperature fitting.
+- All model, threshold and hyperparameter choices are made on the validation set.
+- The frozen phone-test set is evaluated **once, at the end**; final predictions are saved for every reported number.
+- After results are produced the test images and labels are not changed (a genuine annotation problem would be documented transparently, not silently fixed).
+- **Freeze procedure:** a dedicated commit containing the final test images, labels, manifest and labeling rules → commit hash recorded in `docs/test_set_freeze.md` → tag `test-set-v1` → files verified from a fresh clone.
+- **Freeze status: not yet done.** The repository currently has no commits.
+
+## 6. Public training data
+
+Two public Kaggle sources are under consideration. Each will be checked for licence/terms and recorded with its author, URL, access date and citation before use. Raw datasets are kept **out** of this repository.
+
+1. **Shoes Classification Dataset — 13K images** — <https://www.kaggle.com/datasets/utkarshsaxenadn/shoes-classification-dataset-13k-images>
+2. **Shoe vs Sandal vs Boot Dataset — 15K images** — <https://www.kaggle.com/datasets/hasibalmuzdadid/shoe-vs-sandal-vs-boot-dataset>
+
+Working rules: keep original dataset folders unchanged; record original class names and counts; inspect sample images from every class; check corrupt files and duplicates; map source labels to the seven project labels **only after visual inspection** — a generic `Shoe` label is never automatically mapped to `brogue`, `boat_shoe`, `ballet_flat`, `clog` or `sneaker`; do not create false labels to fill a class; if a class is missing or too small, find another legally usable public source and document it.
+
+## 7. Splits and leakage prevention
+
+- Stratified **80 / 20** train/validation split of the public training data, fixed split seed, split file saved; the same split is used for every comparable experiment.
+- Group-aware splitting where the source has meaningful groups (same product listing, same physical item, same photographer).
+- Exact and near-duplicates are removed or grouped and kept entirely in one split; overlapping source datasets are deduplicated across sources before splitting.
+- No phone-test image ever enters the public training set. **Train, validation and phone test stay strictly separate.**
+- Class counts are reported before/after cleaning and after splitting; imbalance remedies (class-weighted loss, weighted sampling) are tested as separate validation-selected experiments, one factor at a time.
+
+## 8. Preprocessing
+
+- Inference is **deterministic** and identical for validation and phone test: open image → apply EXIF orientation → RGB → aspect-ratio-preserving resize + padding (letterbox) to 224 × 224 — **no centre crop that could cut off the shoe** → float tensor → normalise (ImageNet mean/std for ResNet-18; the scratch CNN uses a documented, consistent normalisation).
+- Training images only: random horizontal flip, moderate random resized crop, small rotation, moderate brightness/contrast, mild colour jitter.
+- Validation and test: **no augmentation**.
+- All settings are stored in `configs/` and recorded with every experiment.
+
+## 9. Models
+
+### 9.1 Model A — compact CNN trained from scratch (PyTorch)
+
+| Stage | Initial design |
+|---|---|
+| Input | 3 × 224 × 224 |
+| Convolution block 1 | 3×3 conv, 32 channels, activation, pooling |
+| Convolution block 2 | 3×3 conv, 64 channels, activation, pooling |
+| Convolution block 3 | 3×3 conv, 128 channels, activation, pooling |
+| Convolution block 4 | 3×3 conv, 256 channels, activation, pooling |
+| Feature aggregation | Global average pooling |
+| Regularization | Dropout |
+| Output | Linear layer, 7 logits |
+
+ReLU initially; **all weights trained from random initialization**; the architecture is not silently changed between seeds.
+
+### 9.2 Model B — fine-tuned ResNet-18
+
+1. Load ResNet-18 with documented ImageNet pretrained weights.
+2. Replace the final fully connected layer with a 7-output classification layer.
+3. Initially freeze the backbone and train the new classification head.
+4. Unfreeze the backbone and fine-tune with a smaller learning rate.
+5. Select training settings on validation data only; save the best validation-selected checkpoint.
+
+The exact pretrained-weight identifier and library version will be recorded for reproducibility.
+
+### 9.3 Loss and initial training settings
+
+| Setting | Scratch CNN | ResNet-18 |
+|---|---|---|
+| Input | 224 × 224 | 224 × 224 |
+| Batch size | 32 | 32 |
+| Optimizer | Adam / AdamW | AdamW |
+| Initial learning rate | 0.001 | 0.0001 (fine-tuning) |
+| Weight decay | documented value | 0.0001 initial candidate |
+| Maximum epochs | 25–30 initial candidate | 25 initial candidate |
+| Loss | cross-entropy | cross-entropy |
+| Early stopping | validation-based | validation-based |
+
+These are starting values to test on validation data, not guaranteed optimal settings. Class-weighted cross-entropy or weighted sampling are separate validation experiments if imbalance justifies them.
+
+## 10. Experiments, seeds and metrics
+
+### 10.1 Main experiment matrix
+
+| Experiment | Model | Seed | Purpose |
+|---|---|---:|---|
+| E01–E03 | Scratch CNN | 42, 123, 2026 | Baseline and seed variation |
+| E04–E06 | ResNet-18 | 42, 123, 2026 | Pretrained model and seed variation |
+
+Seeds are set and recorded for Python, NumPy, PyTorch and CUDA. Each run saves: configuration, seed, training/validation history, best epoch, best checkpoint, runtime, GPU/environment info, validation predictions, validation metrics, status and notes — including failed runs.
+
+### 10.2 Metrics and statistics
+
+- **Main metric:** macro-F1 (each class weighted equally). **Additional:** accuracy, macro precision/recall, per-class precision/recall/F1, confusion matrix, class support.
+- **Domain drop:** `macro-F1(validation) − macro-F1(phone test)`, with a 95 % CI from **independent** resampling of the validation and phone-test sets in each bootstrap iteration (5 000 iterations, 2.5th / 97.5th percentiles).
+- **Main comparison (ResNet-18 vs. scratch CNN on the same phone photos):** **paired** bootstrap over the same sampled image indices for both models (5 000 iterations), 95 % CI from percentiles. Mean and spread over the three seeds are reported separately from the bootstrap CI.
+- **Calibration:** reliability diagram with a documented binning rule (initially 15 bins), ECE before and after temperature scaling; temperature fitted on validation data only.
+- **Selective prediction:** accept if max softmax probability ≥ τ, else abstain; coverage vs. selective accuracy curve; τ chosen on validation data only; report coverage, selective accuracy, accepted and abstained counts on the phone test.
+
+## 11. Results (pending)
+
+> No model has been trained yet. Every value below is `TBD` and must only be filled after the corresponding experiment is run and logged.
+
+### 11.1 Main model comparison
+
+| Model | Seed | Validation macro-F1 | Phone-test macro-F1 | Domain drop |
+|---|---:|---:|---:|---:|
+| Scratch CNN | 42 | TBD | TBD | TBD |
+| Scratch CNN | 123 | TBD | TBD | TBD |
+| Scratch CNN | 2026 | TBD | TBD | TBD |
+| ResNet-18 | 42 | TBD | TBD | TBD |
+| ResNet-18 | 123 | TBD | TBD | TBD |
+| ResNet-18 | 2026 | TBD | TBD | TBD |
+
+### 11.2 Calibration
+
+| Model | Domain | ECE before | ECE after | Temperature |
+|---|---|---:|---:|---|
+| Scratch CNN | Validation | TBD | TBD | TBD |
+| Scratch CNN | Phone test | TBD | TBD | Validation-fitted |
+| ResNet-18 | Validation | TBD | TBD | TBD |
+| ResNet-18 | Phone test | TBD | TBD | Validation-fitted |
+
+### 11.3 Selective prediction
+
+| Model | Threshold | Domain | Coverage | Selective accuracy |
+|---|---|---|---:|---:|
+| Scratch CNN | Validation-selected | Phone test | TBD | TBD |
+| ResNet-18 | Validation-selected | Phone test | TBD | TBD |
+
+## 12. Planned repository layout
+
+```text
+shoe_classification_project/
+├── README.md                 ← this file
+├── requirements.txt          ← pinned dependencies (to be created)
+├── .gitignore                ← excludes credentials, private originals, raw data, weights, caches
+├── labeled_test_set/         # the own phone-photo test set, one subfolder per class
+│   ├── ballet_flat/
+│   ├── boat_shoe/
+│   ├── boot/
+│   ├── brogue/
+│   ├── clog/
+│   ├── sandal/
+│   └── sneaker/
+├── configs/                  # dataset.yaml, scratch_cnn.yaml, resnet18.yaml
+├── data/
+│   ├── test_labels.csv       # image_id,filename,class_name,status,notes  (209 rows)
+│   ├── test_manifest.csv     # dimensions, size, SHA-256                 (209 rows)
+│   └── labeling_guidelines.md
+├── docs/                     # research_question.md, data_sources.md, data_cleaning.md, test_set_freeze.md, decisions.md
+├── notebooks/                # 01_test_dataset_audit, 02_training_dataset_audit, 03_model_training, 04_evaluation
+├── src/                      # dataset.py, preprocessing.py, models.py, train.py, evaluate.py, calibration.py, selective_prediction.py, utils.py
+├── experiments/              # experiment_log.csv, notes.md
+├── predictions/              # validation/, phone_test/
+├── reports/                  # figures/, final_report.pdf
+├── slides/                   # defense.pdf
+├── models/                   # README with weight download links (weights are not committed)
+└── demo.py                   # one-command inference demo
+```
+
+`labeled_test_set/` lives at the repository root; the manifest's `relative_path` column is relative to the repository root (`labeled_test_set/<class>/<filename>`).
+
+What belongs in GitHub: source code, configurations, pinned requirements, documentation, experiment log, the author's **privacy-reviewed** test set, test labels and manifest, saved predictions, report and slides, inference demo, and stable links to trained weights (GitHub Releases rather than large weights in Git history).
+
+## 13. Environment and compute
+
+- **Training:** Kaggle GPU (primary), Google Colab GPU (backup). Actual accelerator, Python, PyTorch/torchvision and CUDA versions are recorded per experiment; dependencies are pinned in `requirements.txt`.
+- **Local computer:** photo organisation and labelling, repository management, documentation, inference-demo testing, report and slides.
+
+## 14. Planned commands
+
+> The code is not implemented yet; these commands show the intended interface.
+
+```bash
+pip install -r requirements.txt
+python demo.py --image path/to/shoe.jpg --weights path/to/model.pth
+```
+
+The demo will load the model and class mapping, apply the documented deterministic preprocessing, print the predicted class and the probabilities/confidence, and apply the validation-selected selective-prediction threshold to return either a class prediction or an abstention message. It does not need test labels.
+
+## 15. Privacy and data handling
+
+- Own phone photos are reviewed for recognizable faces and personal information before anything is published; sensitive details are blurred or removed in public copies; GPS and other sensitive EXIF metadata are stripped from public copies. **(The current `labeled_test_set/` contains no GPS metadata; other identifying content still needs a visual review before publishing.)**
+- A private archive of the original phone files and their metadata is kept for provenance and defence preparation; private originals are never pushed to GitHub.
+- `.env`, tokens, credentials and personal data are never committed (`.gitignore` covers them).
+- Public training datasets are not redistributed unless their licence explicitly permits it; the repository holds download instructions and citations instead.
+
+## 16. Known limitations and risks
+
+- The `labeled_test_set/` has **209 images**, above the required 200, but the class distribution is uneven (`sandal` 10, `boot` 64) — macro-F1 gives each class equal weight, so the small classes carry large variance.
+- Four images in `labeled_test_set/` are **cropped copies** (`(1)` suffix, non-standard resolution); they are flagged in `data/test_manifest.csv` (`cropped_copy = yes`). They are counted as test images for now and should be reviewed for near-duplication before freeze.
+- The whole set was captured in a single session with one phone model (Samsung Galaxy S23 FE, 2026-12-16 evening); this reflects the intended real-world condition but limits variety.
+- Public training data licences still need verification, and the seven project classes may not all be present in the Kaggle sources at usable quality.
+- No model has been trained yet; **all results are `TBD`** and the hypotheses may be contradicted.
