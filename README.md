@@ -113,6 +113,17 @@ Exact strings used in labels, configuration files, model outputs, plots and docu
 | Cropped copy of an existing original | Prefer the original; retain the copy only if justified and documented |
 | Face, address, document or other sensitive information | Create a privacy-safe derivative or exclude |
 
+### 4.3 Labeled examples (test set)
+
+The four photos below were labelled by applying the rules above. Each is a real test-set image (the `image_id` is in brackets; files are in `labeled_test_set/<class>/`).
+
+| Photo | `image_id` | What makes it ambiguous | Rule applied → label |
+|---|---|---|---|
+| ![P015](labeled_test_set/sneaker/20261216_203555.jpg) | **P015** — `20261216_203555.jpg` | A gold sneaker-like shoe with a fur collar; could be read as a boot or a clog | Label the footwear type of the shoe itself: low cut, laces, thick rubber sole → **`sneaker`** (rule 2: type, not the material or the fur trim) |
+| ![P016](labeled_test_set/sneaker/20261216_203559.jpg) | **P016** — `20261216_203559.jpg` | Same physical shoe as P015, shot again a few seconds later (close-up, another angle) | Kept as a separate test photo: both are valid single-shoe photos of the same class → **`sneaker`**; repeated views of the same shoe stay in the test set (§5.4) — the paired bootstrap resamples photos as indices, not shoes (§16) |
+| ![P044](labeled_test_set/boat_shoe/20261216_204418.jpg) | **P044** — `20261216_204418.jpg` | Brown croc-embossed loafer with a moccasin-style stitched toe; could be read as a brogue or a clog | Moccasin-style stitched toe, low rubber sole, strap → **`boat_shoe`** (rule 2: label the style, not the pattern or brand) |
+| ![P136](labeled_test_set/brogue/20261216_210923.jpg) | **P136** — `20261216_210923.jpg` | Brown lace-up ankle boot with brogue perforations; could be read as a `boot` | The brogue-style decorative perforations and construction define the class → **`brogue`** (class definition: brogue = shoe identified by brogue-style decorative perforations and construction; the height does not override the perforations) |
+
 The full labeling guidelines are in `docs/labeling_guidelines.md`; the labels applied to the test set are in `data/test_labels.csv`.
 
 ## 5. Test dataset — own smartphone photographs
@@ -190,7 +201,7 @@ Four images in `labeled_test_set/` are **cropped copies** — recognizable by th
 | P200 | `clog` | `20261216_213309(1).jpg` | 1393 × 3981 | 21:33:09 |
 | P201 | `clog` | `20261216_213311(1).jpg` | 1593 × 3962 | 21:33:11 |
 
-The corresponding originals (4000 × 1848) are **not** part of the test set. Near-duplicates caused by burst shots or repeated views of the same physical shoe still need a manual review — file hashes alone cannot find them. The planning target was ~30 images per class; class balance is uneven (sandal 10, boot 64) but the hard requirement is met.
+The corresponding originals (4000 × 1848) are **not** part of the test set. Near-duplicates caused by burst shots or repeated views of the same physical shoe were reviewed manually on 2026-12-20 (file hashes alone cannot find them); nothing was removed — the photos that show the same shoe from another angle stay in the test set (e.g. P015 / P016, §4.3). The planning target was ~30 images per class; class balance is uneven (sandal 10, boot 64) but the hard requirement is met.
 
 ### 5.5 Generated files
 
@@ -403,6 +414,18 @@ Mean ± SD over seeds: Scratch CNN phone coverage 0.0016 ± 0.0028; ResNet-18 ph
 - Selective prediction: for the scratch CNN the validation-selected threshold is so high that almost nothing is accepted on the phone test (coverage ≈ 0); for ResNet-18, ~66 % coverage with ~42 % selective accuracy — higher than overall phone accuracy (≈ 35 %), but absolute numbers stay low.
 - Training: ResNet-18 early-stopped in all seeds (best epochs 17 / 13 / 8); scratch CNN best epochs 27 / 27 / 12, seed 2026 stopped early at epoch 19.
 
+### 11.4b Negative results
+
+Results that did not work as hoped, with the reason (required by the brief; also in the report):
+
+1. **Temperature scaling does not fix the phone-domain calibration of the scratch CNN.** Its fitted temperature is ≈ 1 (mean 0.996 ± 0.058 — the fit is essentially the identity), and its phone ECE stays at ≈ 0.28 (mean 0.2817 → 0.2821; it rises slightly in 2 of 3 seeds). The validation-fitted temperature cannot repair the domain shift: on validation the scratch CNN is already nearly calibrated, so one global temperature has almost nothing to correct, while on phone photos its confidence is far too high.
+2. **Selective prediction is useless for the scratch CNN on the phone test.** Because its validation accuracy is only ≈ 0.67, the rule "validation selective accuracy ≥ 0.95" forces τ ≈ 0.80–0.83; on phone photos its confidence is even lower, so coverage is ≈ 0 (0–1 of 209 photos accepted). The model abstains on almost everything — honest, but no practical use.
+3. **ResNet-18 phone accuracy stays low even when it accepts.** ~66 % coverage with ~42 % selective accuracy — better than the ≈ 35 % overall accuracy, but not usable. Temperature scaling lowers its phone ECE from 0.47 to 0.37, still far from calibrated (validation ECE after scaling 0.013).
+4. **Scratch CNN seed 2026 (E03) is a much weaker training run**: macro-F1 0.613 vs 0.690 / 0.697 for the other two seeds — early stopping at epoch 19 (validation macro-F1 did not improve for 7 epochs after the best epoch 12). A reminder that a small from-scratch CNN is seed-sensitive (SD 0.047 vs 0.006 for ResNet-18).
+5. **`boot` and `sandal` are learned on validation (F1 0.96–1.00) and never predicted on phone photos** (phone F1 = 0 in all six runs) — the training data for these classes is one source of tiny thumbnails only. Experiment 2 (§11.5) is the test of this explanation.
+6. **Training bug found (T01):** the first GPU run failed with a tensor-device mismatch (`Input type (torch.cuda.FloatTensor) and weight type (torch.FloatTensor) should be the same`) because the model was not moved to the device; fixed (commit `5c88f9b`), the failed row is kept in the experiment log.
+7. **Not done because they were judged low value:** upscaling the 136 × 102 `src2` images and synthetic background replacement on `src2` (decision D41) — resizing adds no new detail and repainting the background keeps the low-detail object. Recorded as a rejected alternative.
+
 ### 11.5 Experiment 2 — second source for `boot` and `sandal` (in progress)
 
 Experiment 1 (E01–E06, §11.1–11.4) and its files stay unchanged. Experiment 2 is a separate change made after the experiment-1 phone-test evaluation: one factor at a time, everything else as in experiment 1.
@@ -604,7 +627,7 @@ Loads the model and class mapping, applies the documented deterministic preproce
 
 ## 15. Privacy and data handling
 
-- Own phone photos are reviewed for recognizable faces and personal information before anything is published; sensitive details are blurred or removed in public copies; GPS and other sensitive EXIF metadata are stripped from public copies. **(The current `labeled_test_set/` contains no GPS metadata; other identifying content still needs a visual review before publishing.)**
+- Own phone photos were reviewed for recognizable faces and personal information before publishing (2026-12-20); no GPS metadata is present in `labeled_test_set/` (0 / 209 files), and no face, document or other identifying content was found to need blurring or removal.
 - A private archive of the original phone files and their metadata is kept for provenance and defence preparation; private originals are never pushed to GitHub.
 - `.env`, tokens, credentials and personal data are never committed (`.gitignore` covers them).
 - Public training datasets are not redistributed unless their licence explicitly permits it; the repository holds download instructions and citations instead.
@@ -616,5 +639,10 @@ Loads the model and class mapping, applies the documented deterministic preproce
 - The whole phone test set was captured in a single session with one phone model (Samsung Galaxy S23 FE, 2026-12-16 evening); this reflects the intended real-world condition but limits variety.
 - Public training data: the datasets are web-scraped and contain **label noise** (e.g. sandals/heels in Ballet Flat). 559 clearly wrong images were excluded by manual review; remaining noise is documented, not relabelled. `src2` (`boot`, `sandal`) has only "Data files © Original Authors" licence → used for training only, raw data not redistributed.
 - `src2` images are tiny (136 × 102 px) and visually very different from the `src1` images (~200–400 px, white background) — the training set mixes two source styles (`src2` is the only source of `boot` and `sandal`).
-- Duplicate control: only **exact** SHA-256 duplicates were collapsed (plus 5 cross-class conflict groups dropped); **perceptual near-duplicate grouping was not done**.
-- Phone-test evaluation is pending; phone-test values are `TBD` and the hypotheses may be contradicted.
+- Duplicate control: only **exact** SHA-256 duplicates were collapsed (plus 5 cross-class conflict groups dropped); **perceptual near-duplicate grouping was not done**. Consequence: repeated listings (same product photographed several times) may put near-identical training images in both train and val, so validation may be slightly optimistic. No grouping was added later because it would change the frozen split; it is a known limitation of the validation numbers.
+- The test set may contain repeated views of the same physical shoe (e.g. P015 and P016 are the same shoe photographed a few seconds apart, §4.3); the paired bootstrap resamples photos, not shoes.
+- Phone-test evaluation was done once for experiment 1 (E01–E06); experiment 2 (E07–E12) phone-test numbers are exploratory because the test set has already been seen. The hypotheses were partly contradicted — see §11.4 and §11.6: macro-F1 on phone photos is low for both models (0.30 ResNet-18 / 0.08 scratch CNN), the scratch CNN never accepts a phone photo, and temperature scaling does not remove the phone-domain ECE.
+
+## 17. AI-use statement
+
+AI tools were used for code assistance and documentation; all data collection, labelling and design decisions were made by the author.

@@ -254,3 +254,21 @@ paired bootstrap CI — all equal the README §11.1 tables and
 `results/*.csv` (e.g. E04 phone 0.3061, drop +0.6118 [0.5587, 0.6727];
 E01→E04 paired +0.2450 [0.1840, 0.3009]). The reported numbers are
 reproducible from the saved prediction files alone.
+
+## Requirements checklist items closed (2026-12-21)
+
+- README 4.3 "Labeled examples (test set)": four real photos (P015, P016, P044,
+  P136) with the ambiguity and the rule applied; same table in
+  `docs/labeling_guidelines.md`. P015/P016 are the same physical shoe a few
+  seconds apart (kept as two photos). No test label changed.
+- README 15 privacy wording fixed (the "still needs a visual review" note was
+  stale: the review was done 2026-12-20; 0/209 files carry GPS metadata).
+- README 11.4b "Negative results" added (temperature scaling does not fix the
+  scratch CNN phone ECE; selective coverage about 0 for the scratch CNN; ResNet
+  selective accuracy about 42 %; E03 weak seed; boot/sandal never predicted;
+  T01 device bug; upscaling/background rejected).
+- README 16 and `docs/data_cleaning.md` 2.1: near-duplicate policy written down
+  (exact SHA-256 only, no perceptual grouping; test set has repeated views of
+  one shoe; paired bootstrap resamples photos).
+- `docs/decisions.md` Pending list updated (gallery done; E07-E12, demo test,
+  weights release, report and slides still pending).

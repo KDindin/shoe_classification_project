@@ -49,6 +49,22 @@ P001,20261216_202725.jpg,boot,confirmed,
 Allowed `class_name` values are exactly the seven strings above.
 `status = confirmed` for all 209 rows.
 
+## Labeled examples (how ambiguous cases were handled)
+
+These four real test photos show the rules applied in practice (README §4.3 has the images):
+
+| `image_id` | File | Ambiguity | Rule applied → label |
+|---|---|---|---|
+| P015 | `sneaker/20261216_203555.jpg` | Gold sneaker-like shoe with a fur collar — could be read as a boot or a clog | Footwear type of the shoe itself: low cut, laces, thick rubber sole → `sneaker` (rule 2: type, not the material or the trim) |
+| P016 | `sneaker/20261216_203559.jpg` | Same physical shoe as P015, shot again a few seconds later (close-up, another angle) | Kept as a separate test photo (repeated views of one shoe are not removed); same class → `sneaker` |
+| P044 | `boat_shoe/20261216_204418.jpg` | Brown croc-embossed loafer with a moccasin-style stitched toe — could be read as a brogue or a clog | Moccasin-style stitched toe, low rubber sole, strap → `boat_shoe` (rule 2: label the style, not the pattern or brand) |
+| P136 | `brogue/20261216_210923.jpg` | Brown lace-up ankle boot with brogue perforations — could be read as a `boot` | Brogue-style decorative perforations and construction define the class → `brogue` (the height does not override the perforations) |
+
+Note on near-duplicates in the test set: P015 and P016 show the same shoe a few seconds
+apart, so the 209 photos are not 209 independent shoes. The paired bootstrap resamples
+the 209 photos as individual indices (the plan's procedure); no cluster-level
+sensitivity analysis was done.
+
 ## Special cases recorded for this test set
 
 - **4 cropped copies kept as-is** (flagged `cropped_copy = yes` in `data/test_manifest.csv`):

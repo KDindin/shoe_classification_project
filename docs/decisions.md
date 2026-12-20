@@ -60,5 +60,5 @@ the defence slides ("why did you do X?").
 
 ## Pending
 
-- Failure-analysis gallery (≥ 12 phone-test errors grouped by cause); demo test; weights release.
+- Experiment-2 runs E07–E12 and their evaluation; demo test; weights release; report and slides.
 - Near-duplicate (perceptual) check on the training data — optional, not done (only exact SHA-256 dedup was done).

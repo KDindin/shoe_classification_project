@@ -52,6 +52,28 @@ Notes on the table:
   present in both splits.
 - Validation share: exactly **20.00 %** overall (per-class 20.00–20.01 % by rounding).
 
+### 2.1 Near-duplicates and groups (what was and was not done)
+
+- **Exact** duplicates only: SHA-256 across both sources; identical bytes with
+  conflicting labels are dropped as a group (§3).
+- **Perceptual near-duplicates were not grouped** (plan §6.2 optional item): no
+  image-similarity search (pHash / embedding) was run on the training pool and no
+  "same product listing / same item" groups were built. Consequence: a repeated
+  product photo (re-encoded, resized or a different shot of the same item) can
+  exist in both train and val; the split was therefore drawn as a simple
+  stratified 80/20 without group awareness. This is a known limitation of the
+  validation numbers (README §16); it was not added later because it would
+  change the split every experiment is based on.
+- **`src1`'s own `Train/Valid/Test` split was ignored** (523 duplicate groups span
+  those folders → leakage).
+- **Test set:** near-duplicate review (burst shots, repeated views of the same
+  physical shoe) was done manually before the freeze; nothing was removed
+  (README §5.4). The same physical shoe can appear in several test photos
+  (e.g. P015 / P016); the paired bootstrap resamples photos, not shoes.
+- **Experiment 2 new source (`src3`):** exact duplicates inside the new source
+  were dropped (12); no perceptual near-duplicate grouping was done there either
+  (§7).
+
 ## 3. Duplicates (audit)
 
 | Metric | Value |
