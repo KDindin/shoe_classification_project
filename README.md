@@ -3,9 +3,8 @@
 **Course:** DSSC5113 Final Project — Option A: *Can you trust your model outside the lab?*
 
 **Status:** In progress.
-- **Done:** test set collected, labeled and frozen (`labeled_test_set/`, 209 images, tag `test-set-v1`); public training data audited, reviewed and split (**21,518 images: 17,214 train / 4,304 validation**, seed 5113, `data/`).
-- **In progress:** training/evaluation code (`src/`, `configs/`, `demo.py`) written and checked with a local CPU smoke test on synthetic images.
-- **Pending:** GPU training runs E01–E06, final phone-test evaluation, calibration/selective-prediction analysis, report and slides. All metric tables are `TBD`.
+- **Done:** test set collected, labeled and frozen (`labeled_test_set/`, 209 images, tag `test-set-v1`); public training data audited, reviewed and split (**21,518 images: 17,214 train / 4,304 validation**, seed 5113, `data/`); training/evaluation code (`src/`, `configs/`, `demo.py`); code-test runs T01–T02 and training runs E01–E06 on the ~10,000-image subset (`experiments/`, `notebooks/02_step3_training.ipynb`) — validation metrics logged.
+- **Pending:** final phone-test evaluation (`src.evaluate`, one run), comparison tables and confidence intervals, calibration/selective-prediction analysis, report and slides. Phone-test values are `TBD`.
 
 ---
 
@@ -40,7 +39,7 @@
 | [`docs/labeling_guidelines.md`](docs/labeling_guidelines.md) | Labeling rules used for the phone test set |
 | [`docs/test_set_freeze.md`](docs/test_set_freeze.md) | Test-set freeze record (commit, tag, integrity check) |
 | [`scripts/README.md`](scripts/README.md) | The pipeline scripts in run order |
-| [`notebooks/README.md`](notebooks/README.md) | Completed Kaggle notebooks with run outputs (`01_step2_data_preparation.ipynb`) |
+| [`notebooks/README.md`](notebooks/README.md) | Completed Kaggle notebooks with run outputs (`01_step2_data_preparation.ipynb`, `02_step3_training.ipynb`) |
 
 ---
 
@@ -341,20 +340,20 @@ Seeds are set and recorded for Python, NumPy, PyTorch and CUDA. Each run saves: 
 - **Calibration:** reliability diagram with a documented binning rule (initially 15 bins), ECE before and after temperature scaling; temperature fitted on validation data only.
 - **Selective prediction:** accept if max softmax probability ≥ τ, else abstain; coverage vs. selective accuracy curve; τ chosen on validation data only; report coverage, selective accuracy, accepted and abstained counts on the phone test.
 
-## 11. Results (pending)
+## 11. Results (in progress)
 
-> Pending: GPU training runs E01–E06 (in progress). Every value below is `TBD` and is filled only after the corresponding experiment is run and logged.
+> Training runs E01–E06 are logged (validation numbers below, from `experiments/experiment_log.csv` / `experiments/E0x/metrics_val.json`). Phone-test evaluation, calibration and selective-prediction values are `TBD` until `src.evaluate` is run.
 
 ### 11.1 Main model comparison
 
 | Model | Seed | Validation macro-F1 | Phone-test macro-F1 | Domain drop |
 |---|---:|---:|---:|---:|
-| Scratch CNN | 42 | TBD | TBD | TBD |
-| Scratch CNN | 123 | TBD | TBD | TBD |
-| Scratch CNN | 2026 | TBD | TBD | TBD |
-| ResNet-18 | 42 | TBD | TBD | TBD |
-| ResNet-18 | 123 | TBD | TBD | TBD |
-| ResNet-18 | 2026 | TBD | TBD | TBD |
+| Scratch CNN | 42 | 0.6905 | TBD | TBD |
+| Scratch CNN | 123 | 0.6966 | TBD | TBD |
+| Scratch CNN | 2026 | 0.6130 | TBD | TBD |
+| ResNet-18 | 42 | 0.9179 | TBD | TBD |
+| ResNet-18 | 123 | 0.9105 | TBD | TBD |
+| ResNet-18 | 2026 | 0.9070 | TBD | TBD |
 
 ### 11.2 Calibration
 
@@ -419,7 +418,8 @@ shoe_classification_project/
 ├── slides/                   # defense.pdf
 ├── models/                   # README with weight download links (weights are not committed)
 ├── notebooks/                # completed Kaggle notebooks with outputs (see notebooks/README.md)
-│   └── 01_step2_data_preparation.ipynb
+│   ├── 01_step2_data_preparation.ipynb
+│   └── 02_step3_training.ipynb
 └── demo.py                   # one-command inference demo
 ```
 
@@ -500,4 +500,4 @@ Loads the model and class mapping, applies the documented deterministic preproce
 - Public training data: the datasets are web-scraped and contain **label noise** (e.g. sandals/heels in Ballet Flat). 559 clearly wrong images were excluded by manual review; remaining noise is documented, not relabelled. `src2` (`boot`, `sandal`) has only "Data files © Original Authors" licence → used for training only, raw data not redistributed.
 - `src2` images are tiny (136 × 102 px) and visually very different from the `src1` images (~200–400 px, white background) — the training set mixes two source styles (`src2` is the only source of `boot` and `sandal`).
 - Duplicate control: only **exact** SHA-256 duplicates were collapsed (plus 5 cross-class conflict groups dropped); **perceptual near-duplicate grouping was not done**.
-- GPU training runs are pending; **all results are `TBD`** and the hypotheses may be contradicted.
+- Phone-test evaluation is pending; phone-test values are `TBD` and the hypotheses may be contradicted.

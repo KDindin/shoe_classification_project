@@ -112,7 +112,7 @@ Bugs found and fixed during the smoke test:
    (replaced by picklable transform classes);
 4. `confidence` string vs float comparison in the accepted column.
 
-## 7a. First GPU runs (Kaggle Tesla T4, 2026-12-20) — code test on the ~5,000 subset
+## 8. First GPU runs — code test on the ~5,000 subset (Kaggle Tesla T4, 2026-12-20)
 
 Runs: T01 (scratch CNN, 3 epochs) and T02 (ResNet-18, 1 frozen + 1 finetune epoch)
 with `--max-per-class-train 600 --max-per-class-val 150` (4,200 train / 1,050 val).
@@ -130,9 +130,15 @@ Bugs found and fixed on the first GPU runs:
    `running` → `ok` / `failed` / `interrupted`, `cfg.experiment_id` set from the
    command line.
 
-## 8. Pending
+## 9. Training runs E01–E06 (Kaggle Tesla T4, 2026-12-20)
 
-- GPU training runs E01–E06 on the ~10,000-image subset (7,000 train / 2,961 val);
-  `src/plots.py` not yet run on real results.
-- Exact dependency pins in `requirements.txt` after the first run (`env_*.json` holds `pip freeze`).
-- Final phone-test evaluation (run once, after all training), comparison tables, figures.
+`--max-per-class-train 1000 --max-per-class-val 430` → 7,000 train / 2,961 val.
+Results: `experiments/notes.md`, `experiments/experiment_log.csv`,
+`experiments/E01`–`E06`, `notebooks/02_step3_training.ipynb`. Validation macro-F1:
+E01 0.6905, E02 0.6966, E03 0.6130 (scratch CNN); E04 0.9179, E05 0.9105,
+E06 0.9070 (ResNet-18).
+
+## 10. Pending
+
+- Final phone-test evaluation (`src.evaluate`, one run), `src.compare`, `src.plots` — not yet run.
+- `src/plots.py` not yet run on real results.

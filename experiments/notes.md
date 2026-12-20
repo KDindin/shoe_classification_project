@@ -56,14 +56,39 @@ on the same subset. Tests only — not the reported results.
 ## Training runs on the ~10,000-image subset (2026-12-20, Kaggle Tesla T4)
 
 Data: `--max-per-class-train 1000 --max-per-class-val 430` → 7,000 train / 2,961 val.
-Rows below come from `experiments/experiment_log.csv`; artifacts
-(`experiments/E0x/`) pending.
+Rows below from `experiments/experiment_log.csv`; artifacts in `experiments/E0x/`
+(`config.json`, `env.json`, `history.json`, `metrics_val.json`, `val_predictions.csv`);
+notebook: `notebooks/02_step3_training.ipynb`.
 
-| experiment_id | date | model | seed | epochs | best epoch | train_loss | val_loss | val acc | val macro-F1 | time (s) | status |
+| experiment_id | date | model | seed | epochs run | best epoch | train_loss | val_loss | val acc | val macro-F1 | time (s) | status |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | E01 | 2026-12-20 12:40 | scratch_cnn | 42 | 30 | 27 | 0.8555 | 0.8355 | 0.6910 | 0.6905 | 1192.31 | ok |
 | E02 | 2026-12-20 13:00 | scratch_cnn | 123 | 30 | 27 | 0.8479 | 0.8261 | 0.6971 | 0.6966 | 1109.06 | ok |
-| E03 | 2026-12-20 13:18 | scratch_cnn | 2026 | 30 | 12 | 1.0275 | 0.9584 | 0.6319 | 0.6130 | 701.64 | ok |
-| E04 | — | resnet18 | 42 | — | — | — | — | — | — | — | pending |
-| E05 | — | resnet18 | 123 | — | — | — | — | — | — | — | pending |
-| E06 | — | resnet18 | 2026 | — | — | — | — | — | — | — | pending |
+| E03 | 2026-12-20 13:18 | scratch_cnn | 2026 | 19 (early stop) | 12 | 1.0275 | 0.9584 | 0.6319 | 0.6130 | 701.64 | ok |
+| E04 | 2026-12-20 13:30 | resnet18 | 42 | 24 (5 frozen + 19 finetune; early stop) | 17 | 0.0463 | 0.3368 | 0.9176 | 0.9179 | 937.46 | ok |
+| E05 | 2026-12-20 13:46 | resnet18 | 123 | 20 (5 frozen + 15 finetune; early stop) | 13 | 0.0670 | 0.3407 | 0.9105 | 0.9105 | 793.00 | ok |
+| E06 | 2026-12-20 13:59 | resnet18 | 2026 | 15 (5 frozen + 10 finetune; early stop) | 8 | 0.1714 | 0.2997 | 0.9065 | 0.9070 | 601.31 | ok |
+
+Per-class validation F1 (best checkpoint, from `metrics_val.json`):
+
+| Run | ballet_flat | boat_shoe | boot | brogue | clog | sandal | sneaker |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| E01 | 0.57 | 0.60 | 0.96 | 0.57 | 0.52 | 0.95 | 0.66 |
+| E02 | 0.58 | 0.60 | 0.96 | 0.65 | 0.49 | 0.96 | 0.64 |
+| E03 | 0.53 | 0.50 | 0.94 | 0.55 | 0.24 | 0.91 | 0.61 |
+| E04 | 0.91 | 0.88 | 0.99 | 0.91 | 0.85 | 1.00 | 0.89 |
+| E05 | 0.88 | 0.85 | 1.00 | 0.92 | 0.85 | 0.99 | 0.88 |
+| E06 | 0.89 | 0.86 | 0.99 | 0.91 | 0.82 | 0.99 | 0.88 |
+
+Observations (validation only):
+- ResNet-18: mean val macro-F1 0.9118 (0.9179 / 0.9105 / 0.9070, sd 0.0056).
+  Scratch CNN: mean val macro-F1 0.6667 (0.6905 / 0.6966 / 0.6130, sd 0.0466).
+- Scratch CNN is still improving at the end of its 30 epochs (train_loss keeps
+  falling; val macro-F1 fluctuates by ±0.05 between epochs); seed 2026 stopped
+  early at epoch 19 (best epoch 12). `boot` and `sandal` (the src2-only classes)
+  are by far the easiest; `clog` is the weakest class (0.24–0.52).
+- ResNet-18 is close to saturated after ~10 fine-tune epochs (best epochs 8/13/17),
+  train loss falls to 0.03–0.17 while val loss rises after the best epoch —
+  overfitting; early stopping cut the fine-tune stage in all three seeds.
+- All runs used the deterministic flag; result numbers are validation only
+  (the phone-test evaluation is a separate, later step — not yet run).

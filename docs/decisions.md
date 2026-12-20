@@ -48,5 +48,5 @@ the defence slides ("why did you do X?").
 
 ## Pending
 
-- GPU training runs E04–E06; final phone-test evaluation; calibration / selective-prediction results.
+- Final phone-test evaluation (`src.evaluate`, one run); calibration / selective-prediction results.
 - Near-duplicate (perceptual) check on the training data — optional, not done (only exact SHA-256 dedup was done).

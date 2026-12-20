@@ -7,6 +7,7 @@ the code itself lives in `scripts/`, `src/`, `configs/`.
 | Notebook | Step | Content |
 |---|---|---|
 | `01_step2_data_preparation.ipynb` | Phase 2 (data) | public-data audit, review-pack export, label-override upload, final train/validation split — cells and outputs of the actual run |
+| `02_step3_training.ipynb` | Phase 3 (training) | clone repo → install → code-test runs T01/T02 (~5,000 subset) → training runs E01–E06 (~10,000 subset) → zip of experiment outputs — cells and outputs of the actual Kaggle run |
 
 ## How the notebooks were run
 
@@ -15,11 +16,13 @@ the code itself lives in `scripts/`, `src/`, `configs/`.
   `hasibalmuzdadid/shoe-vs-sandal-vs-boot-dataset-15k-images`.
 - The Step 2 notebook ran the data-phase scripts as cells (the scripts are in
   `scripts/` in run order).
+- The Step 3 notebook cloned the repository (`git clone`), installed
+  `requirements.txt`, and ran `python -m src.train ...` for T01, T02 and E01–E06
+  (GPU: Tesla T4).
 
 ## Pending
 
-- The Step 3 training / evaluation notebook is added after the runs are complete
-  (completed notebooks with outputs only).
+- Final evaluation notebook (phone-test evaluation once, after all training).
 
 ## Updating the notebooks after a run
 
