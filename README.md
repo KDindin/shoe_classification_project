@@ -3,8 +3,8 @@
 **Course:** DSSC5113 Final Project — Option A: *Can you trust your model outside the lab?*
 
 **Status:** In progress.
-- **Done:** test set collected, labeled and frozen (`labeled_test_set/`, 209 images, tag `test-set-v1`); public training data audited, reviewed and split (**21,518 images: 17,214 train / 4,304 validation**, seed 5113, `data/`); training/evaluation code (`src/`, `configs/`, `demo.py`); code-test runs T01–T02 and training runs E01–E06 on the ~10,000-image subset (`experiments/`, `notebooks/02_step3_training.ipynb`); final phone-test evaluation once (`results/`, `predictions/`, `reports/figures/`) — §11.
-- **Pending:** failure-analysis gallery (≥ 12 errors with causes), one-command demo test on a new image, model weight download links, report and slides.
+- **Done:** test set collected, labeled and frozen (`labeled_test_set/`, 209 images, tag `test-set-v1`); public training data audited, reviewed and split (**21,518 images: 17,214 train / 4,304 validation**, seed 5113, `data/`); training/evaluation code (`src/`, `configs/`, `demo.py`); code-test runs T01–T02 and training runs E01–E06 on the ~10,000-image subset (`experiments/`, `notebooks/02_step3_training.ipynb`); final phone-test evaluation once (`results/`, `predictions/`, `reports/figures/`) — §11; failure-analysis gallery (`reports/failure_gallery.csv`, `reports/figures/failure_gallery.png`) — §11.6; experiment 2 data (new `boot` / `sandal` source, v2 split `data/*_v2.csv`) — §11.5.
+- **Pending:** experiment-2 runs E07–E12 and their evaluation; one-command demo test on a new image; model weight download links; report and slides.
 
 ---
 
@@ -435,6 +435,30 @@ Experiment 1 (E01–E06, §11.1–11.4) and its files stay unchanged. Experiment
 
 Status: script and config written and tested locally on synthetic data (done); Kaggle data build run (done — 10,152 train / 2,540 val, v2 files committed in `data/`); runs E07–E12 (pending).
 
+### 11.6 Failure analysis (experiment 1, phone test)
+
+Built from the saved phone-test predictions of the best experiment-1 run (ResNet-18, seed 42, E04: 209 photos, 135 errors) — no model was re-run. Script: `src/failure_gallery.py` (`python -m src.failure_gallery --experiment E04`); outputs: `reports/failure_gallery.csv` (one row per error: image ID, true class, predicted class, confidence, accepted / abstained, cause, note) and `reports/figures/failure_gallery.png` (contact sheet, six examples per cause group). The per-image cause and note are in `reports/failure_gallery_notes.csv` (assigned by looking at the photos); the script assigns the groups `boot` / `sandal` → `src2_only_class` first, then the visual cause from the notes file, with a rule-based fallback (confusable class pair → `look_alike`, else `other`).
+
+All 135 phone-test errors of E04 by cause (82 of them were **accepted** by the selective threshold τ = 0.605, 53 abstained):
+
+| Cause group | Errors | Share | Accepted among errors |
+|---|---:|---:|---:|
+| `src2_only_class` — true class `boot` (64) or `sandal` (10) | 74 | 55 % | 48 |
+| `look_alike` — same shape / colour / trim as the predicted class (e.g. `ballet_flat` → `clog` / `sneaker`, `boat_shoe` → `clog` / `sneaker`, `brogue` → `boat_shoe` / `sneaker`) | 50 | 37 % | 31 |
+| `cluttered_scene` — rack or several shoes in the frame | 5 | 4 % | 2 |
+| `camera_angle_partial` — unusual angle or partly out of view | 2 | 1 % | 0 |
+| `small_in_frame` — shoe small in the frame | 1 | 1 % | 0 |
+| `other` — no single clear cause (incl. novelty slippers P093, a shoe held in hand P025, a flat worn in a crowd P102) | 3 | 2 % | 1 |
+
+Observations:
+
+- The largest group is the two classes that experiment 1 could only learn from the tiny `src2` thumbnails (`boot`, `sandal`): **every** phone photo of these two classes is an error (74 / 74), and 48 of them are accepted with confidence ≥ 0.605 (median 0.77) — the model is confidently wrong. This is the failure that experiment 2 targets (§11.5).
+- The second group is class confusion between look-alike classes; again most are accepted with high confidence (e.g. P176 `boat_shoe` → `sneaker`, conf 0.99; P105 `ballet_flat` → `sneaker`, conf 0.97).
+- The remaining visual causes are rare in this run: 5 errors in cluttered scenes, 2 partial / unusual-angle views, 1 small-in-frame shot, 3 without a single clear cause. No error is attributed to lighting or blur alone.
+- The gallery figure shows up to six errors per group, taken from the saved predictions; within each group the highest-confidence errors come first (sorted by confidence, not hand-picked).
+
+The scratch CNN runs (E01–E03) have 191 / 186 / 182 phone-test errors (macro-F1 0.06–0.09); the 74 `boot` / `sandal` photos are all errors in all three runs, and no run predicts `boot` or `sandal` on any photo (0 predictions).
+
 ## 12. Repository layout
 
 ```text
@@ -480,11 +504,11 @@ shoe_classification_project/
 ├── requirements.txt          # pinned dependencies (versions recorded by the first Kaggle GPU run)
 ├── configs/                  # dataset.yaml, dataset_v2.yaml (exp. 2), scratch_cnn.yaml, resnet18.yaml
 ├── src/                      # preprocessing, dataset, models, inference, utils, calibration,
-│                             # selective_prediction, train, evaluate, compare, plots
+│                             # selective_prediction, train, evaluate, compare, plots, failure_gallery
 ├── experiments/              # experiment_log.csv, notes.md, <experiment_id>/ (runs; checkpoints not committed)
 ├── predictions/              # validation/<id>/predictions.csv, phone_test/<id>/predictions.csv
 ├── results/                  # <id>/summary.json, summary.csv, tables.md, bootstrap CI tables
-├── reports/                  # figures/, final_report.pdf
+├── reports/                  # figures/, failure_gallery.csv, failure_gallery_notes.csv, final_report.pdf
 ├── slides/                   # defense.pdf
 ├── models/                   # README with weight download links (weights are not committed)
 ├── notebooks/                # completed Kaggle notebooks with outputs (see notebooks/README.md)

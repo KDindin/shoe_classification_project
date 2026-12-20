@@ -1,0 +1,136 @@
+image_id,true_class,predicted_class,confidence,selective,cause,note
+P001,boot,brogue,0.8285,accepted,src2_only_class,boot -> brogue: brown chelsea boot from the side
+P002,ballet_flat,clog,0.7495,accepted,look_alike,ballet_flat -> clog: black patent ballet flat with strap and bow
+P003,sneaker,boat_shoe,0.5497,abstained,look_alike,sneaker -> boat_shoe: red sneaker
+P004,ballet_flat,clog,0.897,accepted,look_alike,"ballet_flat -> clog: studded ballet flat, clog-like thick sole"
+P007,ballet_flat,clog,0.5441,abstained,look_alike,ballet_flat -> clog: leopard-print flats seen from above
+P008,boot,sneaker,0.6699,accepted,src2_only_class,boot -> sneaker: black chelsea boot from the side
+P009,boot,brogue,0.5649,abstained,src2_only_class,boot -> brogue: black chelsea boot on a white table
+P013,boot,sneaker,0.8952,accepted,src2_only_class,boot -> sneaker: black platform ankle boot
+P014,boot,sneaker,0.9747,accepted,src2_only_class,boot -> sneaker: black ankle boot in a shop display
+P015,sneaker,clog,0.5793,abstained,look_alike,sneaker -> clog: brown walking sneaker with a thick sole
+P016,sneaker,clog,0.7763,accepted,look_alike,sneaker -> clog: beige walking sneaker with thick sole
+P018,sneaker,clog,0.6143,accepted,look_alike,sneaker -> clog: brown sneaker with a thick sole on a stair
+P019,boot,sneaker,0.5963,abstained,src2_only_class,boot -> sneaker: black lace-up boot
+P020,boot,sneaker,0.6811,accepted,src2_only_class,boot -> sneaker: black ankle boot among several shoes on display
+P021,boot,brogue,0.4801,abstained,src2_only_class,boot -> brogue: black chelsea boot from the side
+P022,boot,sneaker,0.8926,accepted,src2_only_class,boot -> sneaker: beige lace-up boot
+P023,boot,sneaker,0.4165,abstained,src2_only_class,boot -> sneaker: beige lace-up boot stood on a shelf
+P025,ballet_flat,brogue,0.4136,abstained,other,"ballet_flat -> brogue: light flat shoe held in hand, brogue-like toe"
+P026,boot,sneaker,0.9578,accepted,src2_only_class,boot -> sneaker: brown lace-up boot
+P027,boot,sneaker,0.988,accepted,src2_only_class,"boot -> sneaker: brown lace-up boot, sneaker-like look"
+P028,boot,clog,0.755,accepted,src2_only_class,boot -> clog: tan sheepskin boot from the side
+P029,boot,boat_shoe,0.4506,abstained,src2_only_class,boot -> boat_shoe: fur-lined sandal-boot
+P032,clog,sneaker,0.5202,abstained,look_alike,clog -> sneaker: white clog with a strap
+P034,clog,sneaker,0.55,abstained,cluttered_scene,clog -> sneaker: several clogs/shoes in one display
+P036,clog,sneaker,0.9203,accepted,look_alike,clog -> sneaker: pink/leopard clogs on a wooden tray
+P038,brogue,boat_shoe,0.9184,accepted,look_alike,brogue -> boat_shoe: brown brogue from above
+P039,brogue,boat_shoe,0.8873,accepted,look_alike,brogue -> boat_shoe: brown brogue from above
+P040,brogue,boat_shoe,0.9477,accepted,look_alike,"brogue -> boat_shoe: brown brogue, moccasin-like toe"
+P046,boot,sneaker,0.989,accepted,src2_only_class,"boot -> sneaker: two boots on a shelf, one partial in the corner"
+P047,boat_shoe,clog,0.7165,accepted,look_alike,boat_shoe -> clog: dark brown boat shoe from above
+P048,boot,ballet_flat,0.3375,abstained,src2_only_class,boot -> ballet_flat: black boot from the side at the frame edge
+P049,boot,sneaker,0.7063,accepted,src2_only_class,boot -> sneaker: black boot at the edge of the frame
+P058,ballet_flat,clog,0.813,accepted,look_alike,ballet_flat -> clog: black flat shoe with thick sole
+P062,brogue,sneaker,0.7074,accepted,look_alike,brogue -> sneaker: black brogue with sneaker-like sole
+P063,brogue,sneaker,0.7356,accepted,look_alike,brogue -> sneaker: grey brogue with laces
+P064,brogue,sneaker,0.3416,abstained,camera_angle_partial,brogue -> sneaker: brogue from a high angle at frame edge
+P067,boot,clog,0.3849,abstained,src2_only_class,"boot -> clog: black chelsea boot, close-up from above"
+P068,boot,sneaker,0.9301,accepted,src2_only_class,boot -> sneaker: black ankle boot from above
+P071,boot,ballet_flat,0.3454,abstained,src2_only_class,boot -> ballet_flat: beige ankle boot from the side
+P072,boot,ballet_flat,0.4287,abstained,src2_only_class,boot -> ballet_flat: beige ankle boot seen from the side
+P074,boot,sneaker,0.9652,accepted,src2_only_class,boot -> sneaker: black ankle boot with thick sole
+P078,sandal,sneaker,0.9478,accepted,src2_only_class,sandal -> sneaker: black sandal seen from above
+P079,sandal,sneaker,0.7254,accepted,src2_only_class,"sandal -> sneaker: black sandals, red heel visible"
+P080,sandal,sneaker,0.7885,accepted,src2_only_class,sandal -> sneaker: black sandals on a red carpet
+P081,sandal,sneaker,0.8427,accepted,src2_only_class,sandal -> sneaker: black heeled sandals
+P082,sneaker,boat_shoe,0.5059,abstained,look_alike,sneaker -> boat_shoe: grey sneakers on a shelf
+P083,sneaker,clog,0.5276,abstained,look_alike,sneaker -> clog: black sneakers with white sole
+P084,boot,clog,0.8243,accepted,src2_only_class,boot -> clog: brown boot beside another boot on a rack
+P085,boot,brogue,0.5586,abstained,src2_only_class,boot -> brogue: black chelsea boots
+P086,boot,clog,0.4512,abstained,src2_only_class,boot -> clog: brown suede ankle boots
+P088,boot,clog,0.8313,accepted,src2_only_class,boot -> clog: black ankle boots standing together
+P089,boot,clog,0.5492,abstained,src2_only_class,boot -> clog: several black boots on a bench
+P090,boot,clog,0.5353,abstained,src2_only_class,boot -> clog: fur-lined boots in a shop display
+P091,boot,sneaker,0.8475,accepted,src2_only_class,boot -> sneaker: brown boot beside other boots on a shelf
+P092,boot,clog,0.4468,abstained,src2_only_class,boot -> clog: beige sheepskin boots in a display with a mannequin
+P093,clog,sneaker,0.7813,accepted,other,clog -> sneaker: novelty slippers (salted herring) on a shelf
+P096,boot,sneaker,0.9392,accepted,src2_only_class,boot -> sneaker: boots worn among people in a shop
+P097,boot,sneaker,0.9187,accepted,src2_only_class,boot -> sneaker: boots worn by a person at a shop counter
+P099,ballet_flat,sneaker,0.8612,accepted,look_alike,"ballet_flat -> sneaker: black flats worn on a red carpet, sneaker-like look"
+P100,ballet_flat,sneaker,0.9262,accepted,look_alike,"ballet_flat -> sneaker: black flats worn with red shoes visible, sneaker-like look"
+P101,ballet_flat,sneaker,0.7005,accepted,look_alike,"ballet_flat -> sneaker: black flats on a carpet, sneaker-like look"
+P102,ballet_flat,clog,0.4707,abstained,other,"ballet_flat -> clog: flat shoe worn, people in frame"
+P103,boot,sneaker,0.8566,accepted,src2_only_class,boot -> sneaker: black ankle boot with laces
+P104,sneaker,clog,0.8844,accepted,look_alike,sneaker -> clog: black sneakers with yellow laces
+P105,ballet_flat,sneaker,0.9685,accepted,look_alike,"ballet_flat -> sneaker: black flats with white stripes, sneaker-like look"
+P106,ballet_flat,sneaker,0.4264,abstained,camera_angle_partial,"ballet_flat -> sneaker: shoe small at the edge of the frame, people around"
+P107,ballet_flat,sneaker,0.5671,abstained,look_alike,"ballet_flat -> sneaker: black flats held in hand, sneaker-like look"
+P109,clog,sneaker,0.5536,abstained,cluttered_scene,clog -> sneaker: clogs among other shoes
+P111,boot,sneaker,0.5614,abstained,src2_only_class,"boot -> sneaker: boots worn, shop floor around"
+P113,boot,sneaker,0.8003,accepted,src2_only_class,boot -> sneaker: black ankle boot with buckle
+P114,boat_shoe,clog,0.6051,accepted,look_alike,boat_shoe -> clog: brown boat shoe with thick sole
+P115,boot,clog,0.5719,abstained,src2_only_class,"boot -> clog: black boot held up, small in the frame"
+P116,boot,sneaker,0.8072,accepted,src2_only_class,"boot -> sneaker: black boot held in hand, red box behind"
+P117,boot,sneaker,0.6147,accepted,src2_only_class,"boot -> sneaker: beige fur boot, label visible"
+P118,boot,sneaker,0.8532,accepted,src2_only_class,boot -> sneaker: beige fur boot seen from above
+P119,boot,brogue,0.751,accepted,src2_only_class,boot -> brogue: brown brogue-pattern boot
+P120,boot,clog,0.9945,accepted,src2_only_class,boot -> clog: boots in a shop display with other shoes behind
+P121,boot,sneaker,0.8973,accepted,src2_only_class,boot -> sneaker: row of boots on a shelf
+P122,ballet_flat,clog,0.6133,accepted,look_alike,ballet_flat -> clog: light flat shoe with thick sole
+P125,boot,sneaker,0.967,accepted,src2_only_class,boot -> sneaker: beige sheepskin boot seen from the side
+P126,boot,clog,0.4306,abstained,src2_only_class,"boot -> clog: fur-lined boot on a red cushion, small in frame"
+P127,boot,clog,0.5886,abstained,src2_only_class,boot -> clog: beige sheepskin ankle boot
+P128,boat_shoe,sneaker,0.5969,abstained,look_alike,boat_shoe -> sneaker: dark boat shoe with white sole
+P129,boat_shoe,sneaker,0.6673,accepted,look_alike,boat_shoe -> sneaker: dark boat shoe on a red chair
+P130,ballet_flat,clog,0.4812,abstained,look_alike,"ballet_flat -> clog: dark loafer-like flat, clog-like shape"
+P131,ballet_flat,clog,0.64,accepted,look_alike,ballet_flat -> clog: black leather loafer-style flat with thick sole
+P132,boat_shoe,sneaker,0.5139,abstained,look_alike,boat_shoe -> sneaker: brown and black boat shoe on a red chair
+P134,boat_shoe,clog,0.5518,abstained,look_alike,boat_shoe -> clog: beige boat shoe with thick sole
+P136,brogue,sneaker,0.487,abstained,look_alike,brogue -> sneaker: brown brogue ankle boot
+P138,brogue,sneaker,0.4196,abstained,look_alike,brogue -> sneaker: burgundy brogue with thick sole
+P142,boot,ballet_flat,0.3634,abstained,src2_only_class,boot -> ballet_flat: tan sheepskin ankle boot from the side
+P143,boot,sneaker,0.791,accepted,src2_only_class,boot -> sneaker: brown lace-up boot with thick sole
+P144,boot,sneaker,0.8928,accepted,src2_only_class,"boot -> sneaker: boots at the edge of the frame, partly out of view"
+P145,sneaker,clog,0.7648,accepted,look_alike,sneaker -> clog: black slip-on sneakers
+P147,boot,sneaker,0.5891,abstained,src2_only_class,boot -> sneaker: black hiking-style boot
+P148,boot,sneaker,0.5067,abstained,src2_only_class,boot -> sneaker: black ankle boot with thick sole
+P149,boot,sneaker,0.7082,accepted,src2_only_class,boot -> sneaker: black/green lace-up boot
+P150,boot,clog,0.8175,accepted,src2_only_class,"boot -> clog: boots worn by a person, small at frame edge"
+P151,sandal,boat_shoe,0.6232,accepted,src2_only_class,sandal -> boat_shoe: brown sandals in a shop window
+P152,brogue,boat_shoe,0.5128,abstained,small_in_frame,"brogue -> boat_shoe: blue brogues on a shop shelf, small in frame"
+P153,brogue,sneaker,0.4973,abstained,look_alike,brogue -> sneaker: dark brogues seen from above
+P154,boot,clog,0.9158,accepted,src2_only_class,"boot -> clog: boots worn by a person, small in frame"
+P155,brogue,clog,0.7455,accepted,look_alike,brogue -> clog: dark brogue with loafer-like shape
+P156,boat_shoe,clog,0.6335,accepted,look_alike,boat_shoe -> clog: grey boat shoe with thick sole
+P157,boat_shoe,sneaker,0.7935,accepted,look_alike,"boat_shoe -> sneaker: grey boat shoe, sneaker-like silhouette"
+P161,ballet_flat,sneaker,0.5075,abstained,look_alike,"ballet_flat -> sneaker: flats on a carpet, sneaker-like look"
+P162,ballet_flat,sneaker,0.496,abstained,look_alike,"ballet_flat -> sneaker: flats on a carpet, sneaker-like look"
+P163,ballet_flat,clog,0.9201,accepted,look_alike,"ballet_flat -> clog: black flat with buckle, clog-like look"
+P164,ballet_flat,clog,0.786,accepted,look_alike,"ballet_flat -> clog: black flat worn, clog-like silhouette"
+P165,boot,sneaker,0.9846,accepted,src2_only_class,"boot -> sneaker: purple winter boot, sneaker-like shape"
+P166,boot,sneaker,0.9571,accepted,src2_only_class,"boot -> sneaker: purple winter boots, sneaker-like shape"
+P167,boot,ballet_flat,0.7659,accepted,src2_only_class,boot -> ballet_flat: blue boots seen from the side
+P168,boot,ballet_flat,0.5575,abstained,src2_only_class,boot -> ballet_flat: blue boots seen from the side
+P169,boot,clog,0.7738,accepted,src2_only_class,boot -> clog: boots on a clothes rack with other items
+P170,boot,clog,0.5626,abstained,src2_only_class,boot -> clog: black ankle boot with white sole
+P175,boat_shoe,ballet_flat,0.5648,abstained,look_alike,"boat_shoe -> ballet_flat: white shoe seen from the side, flat sole"
+P176,boat_shoe,sneaker,0.994,accepted,look_alike,"boat_shoe -> sneaker: white/grey boat shoe, sneaker-like shape"
+P177,boat_shoe,clog,0.9358,accepted,look_alike,boat_shoe -> clog: tan moccasin boat shoe with thick sole
+P178,sandal,sneaker,0.8888,accepted,src2_only_class,sandal -> sneaker: white heeled sandal
+P179,sandal,sneaker,0.854,accepted,src2_only_class,sandal -> sneaker: white heeled sandal
+P180,boot,clog,0.5358,abstained,src2_only_class,boot -> clog: brown boots on a shelf with others
+P182,boot,sneaker,0.4273,abstained,src2_only_class,"boot -> sneaker: dark boots worn, red sign behind"
+P183,sandal,sneaker,0.8026,accepted,src2_only_class,sandal -> sneaker: black sandals in plastic bag
+P187,boat_shoe,sneaker,0.6911,accepted,look_alike,boat_shoe -> sneaker: tan boat shoe with sneaker-like sole
+P191,boot,sneaker,0.9928,accepted,src2_only_class,boot -> sneaker: pink and black boots together on a rack
+P192,brogue,boat_shoe,0.4801,abstained,look_alike,brogue -> boat_shoe: blue brogues from above
+P198,brogue,sneaker,0.736,accepted,look_alike,brogue -> sneaker: burgundy brogue with sneaker-like sole
+P199,boot,clog,0.8965,accepted,src2_only_class,"boot -> clog: cropped copy, shoe seen through shop glass"
+P202,clog,sneaker,0.827,accepted,cluttered_scene,clog -> sneaker: clogs behind shop glass with reflections
+P203,clog,sneaker,0.7905,accepted,cluttered_scene,clog -> sneaker: clogs on a shop window display with a box
+P204,ballet_flat,clog,0.5554,abstained,look_alike,"ballet_flat -> clog: flat shoe worn, clog-like silhouette"
+P205,sandal,ballet_flat,0.3452,abstained,src2_only_class,"sandal -> ballet_flat: sandals worn by a person, small in frame"
+P206,sandal,sneaker,0.6894,accepted,src2_only_class,"sandal -> sneaker: sandals worn by a person, small in frame, poster text"
+P208,ballet_flat,clog,0.4765,abstained,cluttered_scene,ballet_flat -> clog: shoes in a cluttered shop display
+P209,boot,sneaker,0.882,accepted,src2_only_class,boot -> sneaker: boots among shoes on a rack

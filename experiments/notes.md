@@ -216,3 +216,41 @@ Checks on the downloaded files (all pass):
 Files committed to `data/`: `new_source.csv`, `train_v2.csv`, `val_v2.csv`,
 `split_summary_v2.json`, `cleaning_report_v2.csv` (v1 files untouched).
 Runs E07–E12 pending.
+
+## Failure analysis — phone-test error gallery (2026-12-20)
+
+Script `src/failure_gallery.py` (reads the saved predictions of an evaluated
+run; no model run): `python -m src.failure_gallery --experiment E04`.
+Outputs: `reports/failure_gallery.csv`, `reports/figures/failure_gallery.png`;
+per-image cause notes in `reports/failure_gallery_notes.csv` (visual
+assignment from the photos).
+
+E04 (ResNet-18, seed 42): 209 phone photos, **135 errors** (82 accepted by the
+selective threshold 0.605, 53 abstained). Causes:
+
+| cause | errors | accepted |
+|---|---:|---:|
+| `src2_only_class` — true class boot (64) or sandal (10) | 74 | 48 |
+| `look_alike` — confusable shape / colour / trim | 50 | 31 |
+| `cluttered_scene` | 5 | 2 |
+| `camera_angle_partial` | 2 | 0 |
+| `small_in_frame` | 1 | 0 |
+| `other` (P025, P093, P102) | 3 | 1 |
+
+- All 74 boot/sandal photos are errors in every run (E01–E06); no run predicts
+  boot or sandal on any photo. Phone-test error counts (of 209): E01 191,
+  E02 186, E03 182, E04 135, E05 136, E06 138 (counted from the
+  `predictions.csv` files).
+- The gallery figure shows up to 6 errors per cause group (sorted by confidence
+  within the group). It is built for E04 only; the scratch-CNN runs use the
+  same notes file by image ID. README §11.6 has the tables and observations.
+
+## Reproducibility check from saved predictions (2026-12-20)
+
+Re-computed from `predictions/*/E0x/predictions_T1.csv` with
+`src.utils.macro_f1`, `domain_drop_bootstrap`, `paired_bootstrap_f1` (same code
+as `src/compare.py`): validation / phone macro-F1, domain-drop point and CI,
+paired bootstrap CI — all equal the README §11.1 tables and
+`results/*.csv` (e.g. E04 phone 0.3061, drop +0.6118 [0.5587, 0.6727];
+E01→E04 paired +0.2450 [0.1840, 0.3009]). The reported numbers are
+reproducible from the saved prediction files alone.
