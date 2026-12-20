@@ -2,7 +2,10 @@
 
 **Course:** DSSC5113 Final Project — Option A: *Can you trust your model outside the lab?*
 
-**Status:** In progress — **data phase complete (2026-12-20).** The own phone-photo test set is collected, labeled and frozen (`labeled_test_set/`, 209 images, tag `test-set-v1`). The public training data has been audited, reviewed and split (**21,518 images: 17,214 train / 4,304 validation**, seed 5113). No model has been trained yet, so **no result numbers exist**; all metric tables below are marked `TBD` until experiments are completed.
+**Status:** In progress.
+- **Done:** test set collected, labeled and frozen (`labeled_test_set/`, 209 images, tag `test-set-v1`); public training data audited, reviewed and split (**21,518 images: 17,214 train / 4,304 validation**, seed 5113, `data/`).
+- **In progress:** training/evaluation code (`src/`, `configs/`, `demo.py`) written and checked with a local CPU smoke test on synthetic images.
+- **Pending:** GPU training runs E01–E06, final phone-test evaluation, calibration/selective-prediction analysis, report and slides. All metric tables are `TBD`.
 
 ---
 
@@ -30,9 +33,10 @@
 | File | What it holds (use for report / slides) |
 |---|---|
 | [`docs/data_pipeline.md`](docs/data_pipeline.md) | **Step-by-step record** of the public-data work: every script, input, output and printed number, in run order |
+| [`docs/training_pipeline.md`](docs/training_pipeline.md) | Training / evaluation / comparison code: files, preprocessing, models, settings, outputs, verification performed |
 | [`docs/data_sources.md`](docs/data_sources.md) | The two Kaggle datasets: URLs, authors, licences, classes, audit counts, citations |
 | [`docs/data_cleaning.md`](docs/data_cleaning.md) | Cleaning rules, duplicates, label-noise handling, override workflow, final split counts |
-| [`docs/decisions.md`](docs/decisions.md) | Dated decision log (D01–D19): what was chosen and why |
+| [`docs/decisions.md`](docs/decisions.md) | Dated decision log (D01–D32): what was chosen and why |
 | [`docs/labeling_guidelines.md`](docs/labeling_guidelines.md) | Labeling rules used for the phone test set |
 | [`docs/test_set_freeze.md`](docs/test_set_freeze.md) | Test-set freeze record (commit, tag, integrity check) |
 | [`scripts/README.md`](scripts/README.md) | The pipeline scripts in run order |
@@ -265,52 +269,56 @@ Checks run on the two CSV files (all pass):
 
 ## 8. Preprocessing
 
-- Inference is **deterministic** and identical for validation and phone test: open image → apply EXIF orientation → RGB → aspect-ratio-preserving resize + padding (letterbox) to 224 × 224 — **no centre crop that could cut off the shoe** → float tensor → normalise (ImageNet mean/std for ResNet-18; the scratch CNN uses a documented, consistent normalisation).
-- Training images only: random horizontal flip, moderate random resized crop, small rotation, moderate brightness/contrast, mild colour jitter.
+Implemented in `src/preprocessing.py`, settings in `configs/dataset.yaml` (details: `docs/training_pipeline.md`).
+
+- Inference is **deterministic** and identical for validation, phone test and demo: open image → apply EXIF orientation → RGB → aspect-ratio-preserving letterbox to 224 × 224 (scale `min(224/w, 224/h)`, bilinear resize, centred on a black canvas, **no centre crop**) → float tensor → normalise with ImageNet mean/std for both models.
+- Training images only (`moderate_v1`): random resized crop (scale 0.8–1.0, ratio 0.9–1.1), horizontal flip (p=0.5), rotation (±10°), colour jitter (brightness 0.2, contrast 0.2, saturation 0.2, hue 0.02).
 - Validation and test: **no augmentation**.
 - All settings are stored in `configs/` and recorded with every experiment.
 
 ## 9. Models
 
+Implemented in `src/models.py`; settings in `configs/scratch_cnn.yaml`, `configs/resnet18.yaml`.
+
 ### 9.1 Model A — compact CNN trained from scratch (PyTorch)
 
-| Stage | Initial design |
+| Stage | Implemented design |
 |---|---|
 | Input | 3 × 224 × 224 |
-| Convolution block 1 | 3×3 conv, 32 channels, activation, pooling |
-| Convolution block 2 | 3×3 conv, 64 channels, activation, pooling |
-| Convolution block 3 | 3×3 conv, 128 channels, activation, pooling |
-| Convolution block 4 | 3×3 conv, 256 channels, activation, pooling |
+| Convolution block 1 | 3×3 conv, 32 channels + BatchNorm + ReLU + MaxPool2×2 |
+| Convolution block 2 | 3×3 conv, 64 channels + BatchNorm + ReLU + MaxPool2×2 |
+| Convolution block 3 | 3×3 conv, 128 channels + BatchNorm + ReLU + MaxPool2×2 |
+| Convolution block 4 | 3×3 conv, 256 channels + BatchNorm + ReLU + MaxPool2×2 |
 | Feature aggregation | Global average pooling |
-| Regularization | Dropout |
+| Regularization | Dropout 0.4 |
 | Output | Linear layer, 7 logits |
 
-ReLU initially; **all weights trained from random initialization**; the architecture is not silently changed between seeds.
+390,695 parameters; ReLU; **all weights trained from random initialization**; the architecture is fixed between seeds.
 
 ### 9.2 Model B — fine-tuned ResNet-18
 
-1. Load ResNet-18 with documented ImageNet pretrained weights.
+1. Load ResNet-18 with torchvision `ResNet18_Weights.IMAGENET1K_V1` (`https://download.pytorch.org/models/resnet18-f37072fd.pth`).
 2. Replace the final fully connected layer with a 7-output classification layer.
-3. Initially freeze the backbone and train the new classification head.
-4. Unfreeze the backbone and fine-tune with a smaller learning rate.
-5. Select training settings on validation data only; save the best validation-selected checkpoint.
+3. Stage 1 (*frozen*): backbone frozen, train the new head — 5 epochs, AdamW lr 0.001.
+4. Stage 2 (*finetune*): backbone unfrozen, all layers, smaller learning rate — 20 epochs, AdamW lr 0.0001.
+5. Best checkpoint = highest validation macro-F1 across both stages.
 
-The exact pretrained-weight identifier and library version will be recorded for reproducibility.
+11,180,103 parameters; the torchvision version and weight enum are recorded in every run's `env_*.json` / `config.json`.
 
-### 9.3 Loss and initial training settings
+### 9.3 Loss and training settings
 
 | Setting | Scratch CNN | ResNet-18 |
 |---|---|---|
 | Input | 224 × 224 | 224 × 224 |
 | Batch size | 32 | 32 |
-| Optimizer | Adam / AdamW | AdamW |
-| Initial learning rate | 0.001 | 0.0001 (fine-tuning) |
-| Weight decay | documented value | 0.0001 initial candidate |
-| Maximum epochs | 25–30 initial candidate | 25 initial candidate |
-| Loss | cross-entropy | cross-entropy |
-| Early stopping | validation-based | validation-based |
+| Optimizer | AdamW | AdamW |
+| Learning rate | 0.001 | 0.001 (frozen head), 0.0001 (finetune) |
+| Weight decay | 0.0001 | 0.0001 |
+| Maximum epochs | 30 | 5 + 20 |
+| Loss | cross-entropy (unweighted) | cross-entropy (unweighted) |
+| Early stopping | val macro-F1, patience 7, min_delta 0.0005 | same |
 
-These are starting values to test on validation data, not guaranteed optimal settings. Class-weighted cross-entropy or weighted sampling are separate validation experiments if imbalance justifies them.
+These are starting values; class-weighted cross-entropy or weighted sampling are separate validation experiments if imbalance justifies them.
 
 ## 10. Experiments, seeds and metrics
 
@@ -333,7 +341,7 @@ Seeds are set and recorded for Python, NumPy, PyTorch and CUDA. Each run saves: 
 
 ## 11. Results (pending)
 
-> No model has been trained yet. Every value below is `TBD` and must only be filled after the corresponding experiment is run and logged.
+> Pending: GPU training runs E01–E06 (in progress). Every value below is `TBD` and is filled only after the corresponding experiment is run and logged.
 
 ### 11.1 Main model comparison
 
@@ -386,26 +394,29 @@ shoe_classification_project/
 │   └── cleaning_report.csv   # per class×source: before, after_dedup, train, val, dropped_dup
 ├── docs/
 │   ├── data_pipeline.md      # step-by-step record of the public-data work (run order)
+│   ├── training_pipeline.md  # training / evaluation / comparison code and settings
 │   ├── data_sources.md       # datasets, licences, audit, citations
 │   ├── data_cleaning.md      # cleaning rules, duplicates, label noise, override workflow
-│   ├── decisions.md          # dated decision log D01–D19
+│   ├── decisions.md          # dated decision log D01–D32
 │   ├── labeling_guidelines.md
 │   └── test_set_freeze.md
-├── scripts/                  # the pipeline scripts in run order (see scripts/README.md)
+├── scripts/                  # the data pipeline scripts in run order (see scripts/README.md)
 │   ├── 01_audit_public_data.py
 │   ├── 02_export_review_pack.py
 │   ├── 03_build_overrides_from_deletions.ps1 / .py
 │   ├── 04_build_trainval_split.py
 │   └── deprecated_review_label_noise_sheets.py
-├── requirements.txt          ← pinned dependencies (to be created)
-├── configs/                  # dataset.yaml, scratch_cnn.yaml, resnet18.yaml        (to be created)
-├── notebooks/                # 01_test_dataset_audit, 02_training_dataset_audit, 03_model_training, 04_evaluation
-├── src/                      # dataset.py, preprocessing.py, models.py, train.py, evaluate.py, calibration.py, selective_prediction.py, utils.py
-├── experiments/              # experiment_log.csv, notes.md
-├── predictions/              # validation/, phone_test/
+├── requirements.txt          # dependencies (version ranges; exact pins after first Kaggle run)
+├── configs/                  # dataset.yaml, scratch_cnn.yaml, resnet18.yaml
+├── src/                      # preprocessing, dataset, models, inference, utils, calibration,
+│                             # selective_prediction, train, evaluate, compare, plots
+├── experiments/              # experiment_log.csv, notes.md, <experiment_id>/ (runs; checkpoints not committed)
+├── predictions/              # validation/<id>/predictions.csv, phone_test/<id>/predictions.csv
+├── results/                  # <id>/summary.json, summary.csv, tables.md, bootstrap CI tables
 ├── reports/                  # figures/, final_report.pdf
 ├── slides/                   # defense.pdf
 ├── models/                   # README with weight download links (weights are not committed)
+├── notebooks/                # Kaggle / Colab notebooks
 └── demo.py                   # one-command inference demo
 ```
 
@@ -431,14 +442,35 @@ Run in a Kaggle notebook with both datasets added via **+ Add Input** (paste the
 | 3 | local: `powershell -ExecutionPolicy Bypass -File scripts\03_build_overrides_from_deletions.ps1 -Folder <extracted review_pack> -Out shoe_classification_project\data\label_overrides.csv` | `data/label_overrides.csv` |
 | 4 | `scripts/04_build_trainval_split.py` (with `label_overrides.csv` uploaded to the notebook) | `/kaggle/working/split/` → copy to `data/` |
 
-### 14.2 Training and demo (planned — not implemented yet)
+### 14.2 Training (Kaggle GPU; both public datasets added via **+ Add Input**)
 
 ```bash
 pip install -r requirements.txt
-python demo.py --image path/to/shoe.jpg --weights path/to/model.pth
+python -m src.train --config configs/scratch_cnn.yaml --experiment-id E01 --seed 42
+python -m src.train --config configs/scratch_cnn.yaml --experiment-id E02 --seed 123
+python -m src.train --config configs/scratch_cnn.yaml --experiment-id E03 --seed 2026
+python -m src.train --config configs/resnet18.yaml    --experiment-id E04 --seed 42
+python -m src.train --config configs/resnet18.yaml    --experiment-id E05 --seed 123
+python -m src.train --config configs/resnet18.yaml    --experiment-id E06 --seed 2026
 ```
 
-The demo will load the model and class mapping, apply the documented deterministic preprocessing, print the predicted class and the probabilities/confidence, and apply the validation-selected selective-prediction threshold to return either a class prediction or an abstention message. It does not need test labels.
+`--train-root` overrides `/kaggle/input` (image root of the `rel` paths).
+
+### 14.3 Final evaluation (run once, after all six runs)
+
+```bash
+python -m src.evaluate --experiments E01 E02 E03 E04 E05 E06
+python -m src.compare
+python -m src.plots --experiments E01 E02 E03 E04 E05 E06
+```
+
+### 14.4 Inference demo
+
+```bash
+python demo.py --image path/to/shoe.jpg --weights experiments/E04/best.pt
+```
+
+Loads the model and class mapping, applies the documented deterministic preprocessing, prints the predicted class and class probabilities, and applies the validation-selected temperature and selective-prediction threshold (`results/<id>/summary.json`) to return either a class prediction or an abstention message. It does not need test labels.
 
 ## 15. Privacy and data handling
 
@@ -455,4 +487,4 @@ The demo will load the model and class mapping, apply the documented determinist
 - Public training data: the datasets are web-scraped and contain **label noise** (e.g. sandals/heels in Ballet Flat). 559 clearly wrong images were excluded by manual review; remaining noise is documented, not relabelled. `src2` (`boot`, `sandal`) has only "Data files © Original Authors" licence → used for training only, raw data not redistributed.
 - `src2` images are tiny (136 × 102 px) and visually very different from the `src1` images (~200–400 px, white background) — the training set mixes two source styles (`src2` is the only source of `boot` and `sandal`).
 - Duplicate control: only **exact** SHA-256 duplicates were collapsed (plus 5 cross-class conflict groups dropped); **perceptual near-duplicate grouping was not done**.
-- No model has been trained yet; **all results are `TBD`** and the hypotheses may be contradicted.
+- GPU training runs are pending; **all results are `TBD`** and the hypotheses may be contradicted.

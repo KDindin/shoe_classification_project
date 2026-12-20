@@ -26,9 +26,26 @@ the defence slides ("why did you do X?").
 | D18 | 2026-12-20 | Override file written **UTF-8 without BOM**; reader uses `utf-8-sig` anyway | PowerShell `Export-Csv` adds a BOM which made Python see `\ufeffrel` and skip all rows | `scripts/03_…ps1`, `scripts/04_…py` |
 | D19 | 2026-12-20 | Test-set images are **never** used for training/augmentation/validation/tuning/threshold/temperature; evaluated once at the end | plan §4.5, §6.2 | README §5.7 |
 
-## Still open / pending
+## Training / evaluation decisions (2026-12-20, Phase 3 code)
 
-- Training code (`src/`, `configs/`): models (scratch CNN + ResNet-18), preprocessing, seeds 42/123/2026 — not started.
-- Calibration (temperature scaling on validation only) and selective prediction — not started.
+| # | Date | Decision | Why / evidence | Where recorded |
+|---:|---|---|---|---|
+| D20 | 2026-12-20 | Scratch CNN: 4 blocks Conv3×3 + BatchNorm + ReLU + MaxPool2×2, channels 32/64/128/256, GAP, Dropout 0.4, Linear 256→7; random init | plan §7.1 | `src/models.py`, `configs/scratch_cnn.yaml` |
+| D21 | 2026-12-20 | ResNet-18 uses torchvision `ResNet18_Weights.IMAGENET1K_V1`; final `fc` replaced by Linear(512→7); two stages: 5 epochs frozen head (lr 1e-3), then 20 epochs full fine-tune (lr 1e-4) | plan §7.2–7.4 | `src/models.py`, `configs/resnet18.yaml` |
+| D22 | 2026-12-20 | ImageNet normalisation used for BOTH models (same deterministic pipeline) | plan §5.3 allows it; one preprocessing pipeline for the comparison | `configs/dataset.yaml`, `src/preprocessing.py` |
+| D23 | 2026-12-20 | Letterbox: scale `min(224/w,224/h)`, size `ceil(w*s)×ceil(h*s)`, bilinear, centred on black canvas | plan §5.2: no centre crop | `src/preprocessing.py` |
+| D24 | 2026-12-20 | Training augmentation `moderate_v1`: RandomResizedCrop(0.8–1.0, ratio 0.9–1.1), horizontal flip p=0.5, rotation ±10°, ColorJitter(0.2/0.2/0.2/0.02); validation/test none | plan §7.5 | `configs/dataset.yaml` |
+| D25 | 2026-12-20 | Optimizer AdamW; scratch CNN lr 1e-3, 30 epochs; ResNet-18 weight decay 1e-4; batch 32; unweighted cross-entropy | plan §7.4 starter values | `configs/*.yaml` |
+| D26 | 2026-12-20 | Early stopping: validation macro-F1, patience 7, min_delta 0.0005; best checkpoint = highest validation macro-F1 across all epochs | plan §7.4 validation-based selection | `src/train.py` |
+| D27 | 2026-12-20 | Deterministic mode on (`torch.use_deterministic_algorithms(warn_only=True)`, `cudnn.deterministic=True`); seeds 42/123/2026; environment + `pip freeze` saved per run | plan §8, §9.4 | `src/utils.py`, `experiments/<id>/env*.json` |
+| D28 | 2026-12-20 | Temperature scaling: one scalar `T` fitted by NLL minimisation (L-BFGS) on validation logits only; applied to phone-test logits | plan §11.3 | `src/calibration.py` |
+| D29 | 2026-12-20 | ECE: 15 equal confidence bins, `bin = clip(floor(conf*15), 0, 14)`, `conf == 1.0` in last bin | plan §11.2 | `src/calibration.py` |
+| D30 | 2026-12-20 | Selective threshold `τ` on temperature-scaled validation probabilities: smallest `τ` with validation selective accuracy ≥ 0.95, else highest selective accuracy among `τ` with coverage ≥ 0.25 | plan §12: threshold on validation only | `src/selective_prediction.py` |
+| D31 | 2026-12-20 | Bootstrap CIs: 5,000 iterations, seed 5113, percentile 2.5/97.5; paired (same phone indices) for ResNet−scratch, independent resampling for domain drop | plan §10.4–10.5 | `src/utils.py`, `src/compare.py` |
+| D32 | 2026-12-20 | `requirements.txt` holds version ranges until the first Kaggle GPU run records exact versions in `env_*.json` | avoid invented pins | `requirements.txt` |
+
+## Pending
+
+- GPU training runs E01–E06; final phone-test evaluation; calibration / selective-prediction results.
+- Pin exact dependency versions after the first run.
 - Near-duplicate (perceptual) check on the training data — optional, not done (only exact SHA-256 dedup was done).
-- Pretrained weight identifier and pinned library versions — to record when training starts.

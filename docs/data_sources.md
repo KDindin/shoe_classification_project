@@ -65,7 +65,8 @@ File checks: 28,715 imaged files, **0 broken** (`ok = True` for every file).
 
 - `src1` ships its own `Train/Valid/Test` folders that **overlap heavily** — the
   same file appears in more than one of its splits (523 groups). Those source
-  splits are therefore unusable as-is and are ignored; we build our own split.
+  splits are therefore unusable as-is and are ignored; a new split is built
+  (see `docs/data_cleaning.md`).
 - `src2` has only **2 duplicate pairs**, both `boot` (4 files removed).
 - 5 groups (11 files) have different labels — data-label noise (see §6).
 

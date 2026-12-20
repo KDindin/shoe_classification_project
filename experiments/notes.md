@@ -1,7 +1,7 @@
 # Experiment Notes
 
-One entry per run (and per research decision), per plan §14. No training run has
-been executed yet.
+One entry per run (and per research decision), per plan §14. Status: training
+runs pending (code written and smoke-tested locally).
 
 ## Data phase (done 2026-12-20)
 
@@ -14,10 +14,24 @@ been executed yet.
   `data/cleaning_report.csv`, `data/label_overrides.csv`
 - **decisions:** `docs/decisions.md` (D01–D19)
 
+## Training code (2026-12-20, in progress)
+
+- Code: `src/`, `configs/`, `demo.py` — see `docs/training_pipeline.md`.
+- Local checks without GPU: compile checks, unit tests on metric / calibration /
+  selective-prediction / letterbox logic, CPU smoke test on synthetic images.
+- Bugs found and fixed in the smoke test: validation dataset missing metadata;
+  missing output directory before first checkpoint save; transforms not picklable
+  for DataLoader workers; string/float comparison in the `accepted` column.
+
 ## Training runs
 
-_(to be filled: experiment_id, what changed, expected effect, result, next decision)_
+_Pending — one entry per run: what changed, expected effect, result, next decision._
 
 | experiment_id | date | model | seed | val_macro_f1 | status | notes |
 |---|---|---|---:|---:|---|---|
-| — | — | — | — | — | not started | — |
+| E01 | — | scratch_cnn | 42 | — | pending | — |
+| E02 | — | scratch_cnn | 123 | — | pending | — |
+| E03 | — | scratch_cnn | 2026 | — | pending | — |
+| E04 | — | resnet18 | 42 | — | pending | — |
+| E05 | — | resnet18 | 123 | — | pending | — |
+| E06 | — | resnet18 | 2026 | — | pending | — |

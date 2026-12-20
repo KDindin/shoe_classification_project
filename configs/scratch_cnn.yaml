@@ -1,0 +1,45 @@
+# Model A — compact CNN trained from scratch (plan 7.1)
+# Architecture is FIXED for all seeds (E01-E03) and defined in src/models.py:
+#   Block 1: Conv3x3(3->32)   + BN + ReLU + MaxPool2x2
+#   Block 2: Conv3x3(32->64)  + BN + ReLU + MaxPool2x2
+#   Block 3: Conv3x3(64->128) + BN + ReLU + MaxPool2x2
+#   Block 4: Conv3x3(128->256)+ BN + ReLU + MaxPool2x2
+#   Global average pooling -> Dropout(p) -> Linear(256 -> 7 logits)
+# All weights randomly initialised (no pretrained weights).
+
+model: scratch_cnn
+model_id: scratch_cnn_v1
+
+# architecture
+channels: [32, 64, 128, 256]
+conv_kernel: 3
+padding: 1
+batchnorm: true
+activation: relu
+pool: maxpool2x2
+dropout: 0.4
+num_classes: 7
+
+# training (plan 7.4 starter values; settings may be tuned on validation only)
+seed: 42
+epochs: 30
+batch_size: 32
+optimizer: adamw
+learning_rate: 0.001
+weight_decay: 0.0001
+scheduler: none                     # no LR scheduler for the baseline
+loss: cross_entropy                 # ordinary unweighted CE
+label_smoothing: 0.0
+early_stopping:
+  monitor: val_macro_f1             # highest macro-F1 on validation
+  patience: 7                       # stop if no improvement for 7 epochs
+  min_delta: 0.0005
+
+# reproducibility (plan 8)
+deterministic: true                 # torch.use_deterministic_algorithms(True), cudnn deterministic
+num_workers: 4
+pin_memory: true
+
+# ours to fill after each run: experiment id is given on the command line
+experiment_id: E01
+notes: "Scratch CNN baseline, seed 42"

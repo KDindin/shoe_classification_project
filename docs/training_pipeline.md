@@ -1,0 +1,103 @@
+# Training, Evaluation and Analysis Pipeline (Phase 3–5 code)
+
+Neutral record of the code and configuration created for training, evaluation
+and post-processing. The phone test set is only used by the final evaluation
+(`src/evaluate.py`), after all training is finished.
+
+Status: **in progress** — code written (2026-12-20), local CPU smoke test passed
+on synthetic images; GPU training runs E01–E06 pending; all result numbers `TBD`.
+
+## 1. Files
+
+| Path | Purpose |
+|---|---|
+| `configs/dataset.yaml` | classes, CSV paths, input size 224, letterbox, normalisation, training augmentation |
+| `configs/scratch_cnn.yaml` | Model A (scratch CNN): architecture + training settings |
+| `configs/resnet18.yaml` | Model B (ResNet-18): two-stage training settings |
+| `src/preprocessing.py` | deterministic letterbox transform (`InferenceTransform`), train transform (`TrainTransform`) |
+| `src/dataset.py` | datasets from `data/train.csv`, `data/val.csv`, `data/test_manifest.csv` |
+| `src/models.py` | `ScratchCNN`, `build_resnet18` (7-class head) |
+| `src/inference.py` | batched logit collection, softmax, prediction-row builder |
+| `src/utils.py` | seeds, class order, metric functions, bootstrap CIs, environment record |
+| `src/calibration.py` | reliability bins, ECE, temperature scaling (validation-only fit) |
+| `src/selective_prediction.py` | threshold selection on validation, coverage/selective accuracy |
+| `src/train.py` | one training run: config, checkpoints, history, metrics, log row |
+| `src/evaluate.py` | final phone-test evaluation (run once per experiment) |
+| `src/compare.py` | main comparison tables + confidence intervals from saved predictions |
+| `src/plots.py` | figures from saved artifacts |
+| `demo.py` | one-command inference demo |
+| `requirements.txt` | dependencies (ranges; to be pinned after the first Kaggle run) |
+
+## 2. Preprocessing, models and settings
+
+Defined in `configs/*.yaml` and described in README §8–§10 (architecture, letterbox,
+normalisation, augmentation, learning rates, early stopping, experiment matrix).
+Code details:
+- `InferenceTransform` / `TrainTransform` are picklable classes (DataLoader workers).
+- Letterbox rounding: `ceil` (config `letterbox_rounding: round-up`).
+- `ScratchCNN`: 390,695 parameters; ResNet-18 (7-class head): 11,180,103 parameters.
+- ResNet-18 weights: torchvision `ResNet18_Weights.IMAGENET1K_V1`
+  (`https://download.pytorch.org/models/resnet18-f37072fd.pth`).
+
+## 3. Outputs of one training run
+
+`experiments/<experiment_id>/`:
+`config.json` (full config + environment), `env.json` / `env_<id>.json`
+(Python, torch, torchvision, CUDA, GPU, `pip freeze`), `history.json`
+(per epoch: train/val loss, val accuracy, val macro-F1, lr, time),
+`metrics_val.json`, `val_predictions.csv`, `best.pt`, `last.pt`.
+One row is appended to `experiments/experiment_log.csv` (also on failure;
+`status` = `failed`, `error.json` written).
+
+Checkpoints (`*.pt`) are not committed (`.gitignore` covers them).
+
+## 4. Final evaluation — run once after all training (plan §17)
+
+`python -m src.evaluate --experiments E01 E02 E03 E04 E05 E06`
+
+Per experiment:
+1. check `data/test_manifest.csv` SHA-256 against `labeled_test_set/`;
+2. load `best.pt`, run validation (deterministic transform);
+3. fit temperature `T` on validation logits only;
+4. select selective-prediction threshold `τ` on validation only (temperature-scaled
+   probabilities; smallest τ with validation selective accuracy ≥ 0.95, otherwise
+   highest selective accuracy among τ with coverage ≥ 0.25);
+5. run phone test (same transform), apply `T` and `τ`;
+6. metrics: accuracy, macro-F1, macro precision/recall, per-class table, confusion
+   matrix (validation + phone test); ECE with 15 bins before/after `T`;
+   coverage, selective accuracy, accepted/abstained counts; domain drop;
+7. save `predictions/validation/<id>/predictions.csv`,
+   `predictions/phone_test/<id>/predictions.csv` (temperature applied) and
+   `predictions_T1.csv` (no temperature), `results/<id>/summary.json`.
+
+## 5. Comparison and figures
+
+- `python -m src.compare` → `results/summary.csv`, `results/summary.json`,
+  `results/domain_drop_ci.csv` (independent resampling, 5,000 iterations),
+  `results/paired_bootstrap_ci.csv` (ResNet-18 − scratch CNN, same phone indices,
+  5,000 iterations), `results/tables.md`.
+- `python -m src.plots --experiments E01 ... E06` → `reports/figures/`.
+- `python demo.py --image <file> --weights experiments/<id>/best.pt` → predicted
+  class, probabilities, abstention decision using `T` and `τ`.
+
+## 6. Verification performed without a GPU
+
+All Python files pass `py_compile` (Python 3.12) and a tree-sitter Python parse.
+YAML files parse. Unit tests on the non-torch logic passed (macro-F1, per-class
+metrics, confusion matrix, both bootstrap procedures, ECE bins, temperature fit,
+threshold selection, letterbox geometry). A CPU smoke test on synthetic images ran
+both models end to end (dataset → training epochs → checkpoints → evaluation →
+compare tables).
+
+Bugs found and fixed during the smoke test:
+1. validation dataset did not return metadata required by prediction collection;
+2. `out_dir` was not created before the first checkpoint save;
+3. transforms were closures and could not be pickled by DataLoader workers
+   (replaced by picklable transform classes);
+4. `confidence` string vs float comparison in the accepted column.
+
+## 7. Pending
+
+- GPU training runs E01–E06 (Kaggle / Colab); `src/plots.py` not yet run on real results.
+- Exact dependency pins in `requirements.txt` after the first run (`env_*.json` holds `pip freeze`).
+- Final phone-test evaluation (run once, after all training), comparison tables, figures.

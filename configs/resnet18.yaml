@@ -1,0 +1,47 @@
+# Model B — fine-tuned ResNet-18 (plan 7.2)
+# Pretrained weights: torchvision ResNet18_Weights.IMAGENET1K_V1
+#   (https://download.pytorch.org/models/resnet18-f37072fd.pth)
+# The exact torchvision version and weight enum are recorded in every run's
+# env_*.json and config.json.
+
+model: resnet18
+model_id: resnet18_imagenet1k_v1
+pretrained: true
+weights: IMAGENET1K_V1
+num_classes: 7
+
+# ---------------------------------------------------------------------------
+# Two-stage procedure (plan 7.2 steps 3-4):
+#   Stage 1 (freeze): backbone frozen, only the new 7-class head trains.
+#   Stage 2 (finetune): backbone unfrozen, all layers train at a smaller LR.
+# Same validation-selection rule (best val macro-F1) across both stages;
+# the best checkpoint over both stages is saved.
+# ---------------------------------------------------------------------------
+stages:
+  frozen:
+    epochs: 5
+    learning_rate: 0.001            # head-only LR (head is randomly initialised)
+    weight_decay: 0.0001
+    optimizer: adamw
+    batch_size: 32
+  finetune:
+    epochs: 20
+    learning_rate: 0.0001           # smaller LR for the whole network (plan 7.4)
+    weight_decay: 0.0001
+    optimizer: adamw
+    batch_size: 32
+
+seed: 42
+loss: cross_entropy                 # ordinary unweighted CE
+label_smoothing: 0.0
+scheduler: none                     # no LR scheduler for the baseline
+early_stopping:
+  monitor: val_macro_f1
+  patience: 7
+  min_delta: 0.0005
+deterministic: true
+num_workers: 4
+pin_memory: true
+
+experiment_id: E04
+notes: "ResNet-18 fine-tuned, seed 42"
