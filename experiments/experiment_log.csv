@@ -1,0 +1,1 @@
+experiment_id,date,model,seed,dataset_version,split_version,image_size,batch_size,learning_rate,optimizer,weight_decay,loss,augmentation,epochs,best_epoch,train_loss,val_loss,val_accuracy,val_macro_f1,training_time,gpu,checkpoint,status,notes

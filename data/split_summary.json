@@ -1,0 +1,67 @@
+{
+  "seed": 5113,
+  "val_fraction": 0.2,
+  "total_found": 28715,
+  "used_after_mapping": 23715,
+  "manual_overrides_excluded": 559,
+  "manual_overrides_relabelled": 0,
+  "dropped_shoe_class": 5000,
+  "dropped_unmapped": 0,
+  "dropped_duplicate_copies": 1627,
+  "dropped_cross_class_conflict_files": 11,
+  "final_total": 21518,
+  "train_total": 17214,
+  "val_total": 4304,
+  "per_class": {
+    "ballet_flat": {
+      "total": 2390,
+      "train": 1912,
+      "val": 478,
+      "train_src2": 0
+    },
+    "boat_shoe": {
+      "total": 2165,
+      "train": 1732,
+      "val": 433,
+      "train_src2": 0
+    },
+    "boot": {
+      "total": 4998,
+      "train": 3998,
+      "val": 1000,
+      "train_src2": 3998
+    },
+    "brogue": {
+      "total": 1905,
+      "train": 1524,
+      "val": 381,
+      "train_src2": 0
+    },
+    "clog": {
+      "total": 2470,
+      "train": 1976,
+      "val": 494,
+      "train_src2": 0
+    },
+    "sandal": {
+      "total": 5000,
+      "train": 4000,
+      "val": 1000,
+      "train_src2": 4000
+    },
+    "sneaker": {
+      "total": 2590,
+      "train": 2072,
+      "val": 518,
+      "train_src2": 0
+    }
+  },
+  "rules": [
+    "src2 'Shoe' class excluded (generic label never mapped to a specific class)",
+    "src1's own Train/Valid/Test split ignored (splits overlap: 523 duplicate groups span them)",
+    "exact duplicates collapsed by SHA-256, lowest rel path kept",
+    "same-bytes-different-label groups dropped entirely",
+    "stratified 80/20 per class, seed 5113",
+    "no labeled_test_set phone photo is included"
+  ]
+}

@@ -2,7 +2,7 @@
 
 **Course:** DSSC5113 Final Project — Option A: *Can you trust your model outside the lab?*
 
-**Status:** In progress — the own phone-photo test set has been collected and labeled (`labeled_test_set/`, 209 images; labels and manifest in `data/`). No model has been trained yet, so **no result numbers exist**; all metric tables below are marked `TBD` until experiments are completed.
+**Status:** In progress — **data phase complete (2026-12-20).** The own phone-photo test set is collected, labeled and frozen (`labeled_test_set/`, 209 images, tag `test-set-v1`). The public training data has been audited, reviewed and split (**21,518 images: 17,214 train / 4,304 validation**, seed 5113). No model has been trained yet, so **no result numbers exist**; all metric tables below are marked `TBD` until experiments are completed.
 
 ---
 
@@ -19,11 +19,23 @@
 9. [Models](#9-models)
 10. [Experiments, seeds and metrics](#10-experiments-seeds-and-metrics)
 11. [Results (pending)](#11-results-pending)
-12. [Planned repository layout](#12-planned-repository-layout)
+12. [Repository layout](#12-repository-layout)
 13. [Environment and compute](#13-environment-and-compute)
-14. [Planned commands](#14-planned-commands)
+14. [Commands](#14-commands)
 15. [Privacy and data handling](#15-privacy-and-data-handling)
 16. [Known limitations and risks](#16-known-limitations-and-risks)
+
+### Documentation index
+
+| File | What it holds (use for report / slides) |
+|---|---|
+| [`docs/data_pipeline.md`](docs/data_pipeline.md) | **Step-by-step record** of the public-data work: every script, input, output and printed number, in run order |
+| [`docs/data_sources.md`](docs/data_sources.md) | The two Kaggle datasets: URLs, authors, licences, classes, audit counts, citations |
+| [`docs/data_cleaning.md`](docs/data_cleaning.md) | Cleaning rules, duplicates, label-noise handling, override workflow, final split counts |
+| [`docs/decisions.md`](docs/decisions.md) | Dated decision log (D01–D19): what was chosen and why |
+| [`docs/labeling_guidelines.md`](docs/labeling_guidelines.md) | Labeling rules used for the phone test set |
+| [`docs/test_set_freeze.md`](docs/test_set_freeze.md) | Test-set freeze record (commit, tag, integrity check) |
+| [`scripts/README.md`](scripts/README.md) | The pipeline scripts in run order |
 
 ---
 
@@ -203,20 +215,53 @@ The corresponding originals (4000 × 1848) are **not** part of the test set. Nea
 
 ## 6. Public training data
 
-Two public Kaggle sources are under consideration. Each will be checked for licence/terms and recorded with its author, URL, access date and citation before use. Raw datasets are kept **out** of this repository.
+Two public Kaggle sources were audited (2026-12-20) and combined. Full audit: [`docs/data_sources.md`](docs/data_sources.md). Raw datasets are kept **out** of this repository.
 
-1. **Shoes Classification Dataset — 13K images** — <https://www.kaggle.com/datasets/utkarshsaxenadn/shoes-classification-dataset-13k-images>
-2. **Shoe vs Sandal vs Boot Dataset — 15K images** — <https://www.kaggle.com/datasets/hasibalmuzdadid/shoe-vs-sandal-vs-boot-dataset>
+1. **Shoes Classification Dataset — 13K images** (CC0 Public Domain) — <https://www.kaggle.com/datasets/utkarshsaxenadn/shoes-classification-dataset-13k-images> — 13,715 images, 5 classes: Ballet Flat → `ballet_flat`, Boat → `boat_shoe`, Brogue → `brogue`, Clog → `clog`, Sneaker → `sneaker`.
+2. **Shoe vs Sandal vs Boot Dataset — 15K images** (Data files © Original Authors) — <https://www.kaggle.com/datasets/hasibalmuzdadid/shoe-vs-sandal-vs-boot-dataset-15k-images> — 15,000 images, 3 classes: Sandal → `sandal`, Boot → `boot`; **`Shoe` (5,000 images) is dropped** — a generic label is never mapped to a specific class.
 
-Working rules: keep original dataset folders unchanged; record original class names and counts; inspect sample images from every class; check corrupt files and duplicates; map source labels to the seven project labels **only after visual inspection** — a generic `Shoe` label is never automatically mapped to `brogue`, `boat_shoe`, `ballet_flat`, `clog` or `sneaker`; do not create false labels to fill a class; if a class is missing or too small, find another legally usable public source and document it.
+**Pipeline and results** (full step-by-step record: [`docs/data_pipeline.md`](docs/data_pipeline.md); scripts in [`scripts/`](scripts/README.md)):
+
+| Step | Script | Result |
+|---|---|---|
+| 1 Audit | `scripts/01_audit_public_data.py` | 28,715 images found, **0 broken**; 1,354 exact-duplicate groups (SHA-256, within sources only; **0** across sources; **523** groups span `src1`'s own Train/Valid/Test folders → source splits ignored); 5 duplicate groups with conflicting labels |
+| 2 Review pack | `scripts/02_export_review_pack.py` | zip of all class images for a local review |
+| 3 Manual review | `scripts/03_build_overrides_from_deletions.ps1` | **559 `exclude` rows** in `data/label_overrides.csv` (ballet_flat 45, boat_shoe 244, brogue 182, clog 88) — a visible list; no source image is modified |
+| 4 Split | `scripts/04_build_trainval_split.py` | map → overrides → exact dedup → drop conflicts → stratified 80/20 (seed **5113**) |
+
+| Project class | Raw | Excluded | Final | Train | Val |
+|---|---:|---:|---:|---:|---:|
+| `ballet_flat` | 2,597 | 45 | 2,390 | 1,912 | 478 |
+| `boat_shoe` | 2,736 | 244 | 2,165 | 1,732 | 433 |
+| `boot` | 5,000 | 0 | 4,998 | 3,998 | 1,000 |
+| `brogue` | 2,692 | 182 | 1,905 | 1,524 | 381 |
+| `clog` | 2,924 | 88 | 2,470 | 1,976 | 494 |
+| `sandal` | 5,000 | 0 | 5,000 | 4,000 | 1,000 |
+| `sneaker` | 2,766 | 0 | 2,590 | 2,072 | 518 |
+| **Total** | **23,715** | **559** | **21,518** | **17,214** | **4,304** |
+
+Some label noise remains in the web-scraped data (e.g. a few sandals/heels in Ballet Flat) — documented in `docs/data_cleaning.md`, not silently relabelled. Final split files: `data/train.csv`, `data/val.csv`, `data/split_summary.json`, `data/cleaning_report.csv`.
 
 ## 7. Splits and leakage prevention
 
-- Stratified **80 / 20** train/validation split of the public training data, fixed split seed, split file saved; the same split is used for every comparable experiment.
-- Group-aware splitting where the source has meaningful groups (same product listing, same physical item, same photographer).
-- Exact and near-duplicates are removed or grouped and kept entirely in one split; overlapping source datasets are deduplicated across sources before splitting.
+**Final split — `data/train.csv` (17,214) / `data/val.csv` (4,304), seed 5113, stratified 80/20 per class** (`data/split_summary.json`). The same split is used for every comparable experiment.
+
+Checks run on the two CSV files (all pass):
+
+| Check | Result |
+|---|---|
+| rows | 17,214 + 4,304 = 21,518; 21,518 unique `rel` |
+| duplicate SHA-256 inside the split | **0** |
+| SHA-256 overlap train ↔ val | **0** |
+| excluded `rel` (559) appearing in the split | **0** |
+| classes present in both splits | 7 / 7 |
+| `labeled_test_set` paths in either file | 0 |
+| validation share | 20.00 % |
+
+- **Exact duplicates** collapsed by SHA-256 across the whole pool before splitting (1,627 copies dropped after overrides). **Near-duplicate (perceptual) grouping was not done** — a limitation.
+- `src1`'s own Train/Valid/Test split is **ignored** (523 duplicate groups span those folders → leakage if used); `src1` and `src2` have **no** shared duplicate.
 - No phone-test image ever enters the public training set. **Train, validation and phone test stay strictly separate.**
-- Class counts are reported before/after cleaning and after splitting; imbalance remedies (class-weighted loss, weighted sampling) are tested as separate validation-selected experiments, one factor at a time.
+- Class counts are reported before/after cleaning and after splitting (`docs/data_cleaning.md` §2); imbalance remedies (class-weighted loss, weighted sampling) are tested as separate validation-selected experiments, one factor at a time.
 
 ## 8. Preprocessing
 
@@ -317,14 +362,13 @@ Seeds are set and recorded for Python, NumPy, PyTorch and CUDA. Each run saves: 
 | Scratch CNN | Validation-selected | Phone test | TBD | TBD |
 | ResNet-18 | Validation-selected | Phone test | TBD | TBD |
 
-## 12. Planned repository layout
+## 12. Repository layout
 
 ```text
 shoe_classification_project/
 ├── README.md                 ← this file
-├── requirements.txt          ← pinned dependencies (to be created)
 ├── .gitignore                ← excludes credentials, private originals, raw data, weights, caches
-├── labeled_test_set/         # the own phone-photo test set, one subfolder per class
+├── labeled_test_set/         # the own phone-photo test set, one subfolder per class (frozen, 209 images)
 │   ├── ballet_flat/
 │   ├── boat_shoe/
 │   ├── boot/
@@ -332,11 +376,29 @@ shoe_classification_project/
 │   ├── clog/
 │   ├── sandal/
 │   └── sneaker/
-├── configs/                  # dataset.yaml, scratch_cnn.yaml, resnet18.yaml
 ├── data/
-│   ├── test_labels.csv       # image_id,filename,class_name,status,notes  (209 rows)
-│   └── test_manifest.csv     # dimensions, size, SHA-256                 (209 rows)
-├── docs/                     # labeling_guidelines.md, test_set_freeze.md, research_question.md, data_sources.md, data_cleaning.md, decisions.md
+│   ├── test_labels.csv       # image_id,filename,class_name,status,notes            (209 rows)
+│   ├── test_manifest.csv     # image_id,filename,class_name,relative_path,width,height,file_size_bytes,sha256,exif_present,cropped_copy (209 rows)
+│   ├── label_overrides.csv   # 559 manual `exclude` rows for the training images
+│   ├── train.csv             # rel,source,source_class,project_class,sha256          (17,214 rows)
+│   ├── val.csv               # same columns                                         (4,304 rows)
+│   ├── split_summary.json    # seed 5113, counts, rules
+│   └── cleaning_report.csv   # per class×source: before, after_dedup, train, val, dropped_dup
+├── docs/
+│   ├── data_pipeline.md      # step-by-step record of the public-data work (run order)
+│   ├── data_sources.md       # datasets, licences, audit, citations
+│   ├── data_cleaning.md      # cleaning rules, duplicates, label noise, override workflow
+│   ├── decisions.md          # dated decision log D01–D19
+│   ├── labeling_guidelines.md
+│   └── test_set_freeze.md
+├── scripts/                  # the pipeline scripts in run order (see scripts/README.md)
+│   ├── 01_audit_public_data.py
+│   ├── 02_export_review_pack.py
+│   ├── 03_build_overrides_from_deletions.ps1 / .py
+│   ├── 04_build_trainval_split.py
+│   └── deprecated_review_label_noise_sheets.py
+├── requirements.txt          ← pinned dependencies (to be created)
+├── configs/                  # dataset.yaml, scratch_cnn.yaml, resnet18.yaml        (to be created)
 ├── notebooks/                # 01_test_dataset_audit, 02_training_dataset_audit, 03_model_training, 04_evaluation
 ├── src/                      # dataset.py, preprocessing.py, models.py, train.py, evaluate.py, calibration.py, selective_prediction.py, utils.py
 ├── experiments/              # experiment_log.csv, notes.md
@@ -356,9 +418,20 @@ What belongs in GitHub: source code, configurations, pinned requirements, docume
 - **Training:** Kaggle GPU (primary), Google Colab GPU (backup). Actual accelerator, Python, PyTorch/torchvision and CUDA versions are recorded per experiment; dependencies are pinned in `requirements.txt`.
 - **Local computer:** photo organisation and labelling, repository management, documentation, inference-demo testing, report and slides.
 
-## 14. Planned commands
+## 14. Commands
 
-> The code is not implemented yet; these commands show the intended interface.
+### 14.1 Data pipeline (Phase 2 — done; see `docs/data_pipeline.md`)
+
+Run in a Kaggle notebook with both datasets added via **+ Add Input** (paste the script in a cell):
+
+| Order | Script | Output |
+|---:|---|---|
+| 1 | `scripts/01_audit_public_data.py` | `/kaggle/working/audit/` |
+| 2 | `scripts/02_export_review_pack.py` | `/kaggle/working/review_pack/review_pack.zip` |
+| 3 | local: `powershell -ExecutionPolicy Bypass -File scripts\03_build_overrides_from_deletions.ps1 -Folder <extracted review_pack> -Out shoe_classification_project\data\label_overrides.csv` | `data/label_overrides.csv` |
+| 4 | `scripts/04_build_trainval_split.py` (with `label_overrides.csv` uploaded to the notebook) | `/kaggle/working/split/` → copy to `data/` |
+
+### 14.2 Training and demo (planned — not implemented yet)
 
 ```bash
 pip install -r requirements.txt
@@ -377,7 +450,9 @@ The demo will load the model and class mapping, apply the documented determinist
 ## 16. Known limitations and risks
 
 - The `labeled_test_set/` has **209 images**, above the required 200, but the class distribution is uneven (`sandal` 10, `boot` 64) — macro-F1 gives each class equal weight, so the small classes carry large variance.
-- Four images in `labeled_test_set/` are **cropped copies** (`(1)` suffix, non-standard resolution); they are flagged in `data/test_manifest.csv` (`cropped_copy = yes`). They are counted as test images for now and should be reviewed for near-duplication before freeze.
-- The whole set was captured in a single session with one phone model (Samsung Galaxy S23 FE, 2026-12-16 evening); this reflects the intended real-world condition but limits variety.
-- Public training data licences still need verification, and the seven project classes may not all be present in the Kaggle sources at usable quality.
+- Four images in `labeled_test_set/` are **cropped copies** (`(1)` suffix, non-standard resolution); they are flagged in `data/test_manifest.csv` (`cropped_copy = yes`) and were kept as-is by decision (2026-12-20).
+- The whole phone test set was captured in a single session with one phone model (Samsung Galaxy S23 FE, 2026-12-16 evening); this reflects the intended real-world condition but limits variety.
+- Public training data: the datasets are web-scraped and contain **label noise** (e.g. sandals/heels in Ballet Flat). 559 clearly wrong images were excluded by manual review; remaining noise is documented, not relabelled. `src2` (`boot`, `sandal`) has only "Data files © Original Authors" licence → used for training only, raw data not redistributed.
+- `src2` images are tiny (136 × 102 px) and visually very different from the `src1` images (~200–400 px, white background) — the training set mixes two source styles (`src2` is the only source of `boot` and `sandal`).
+- Duplicate control: only **exact** SHA-256 duplicates were collapsed (plus 5 cross-class conflict groups dropped); **perceptual near-duplicate grouping was not done**.
 - No model has been trained yet; **all results are `TBD`** and the hypotheses may be contradicted.

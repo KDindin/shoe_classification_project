@@ -1,0 +1,8 @@
+class_name,source,before,after_dedup,train,val,dropped_dup
+ballet_flat,src1_shoes13k,2597,2390,1912,478,207
+boat_shoe,src1_shoes13k,2736,2165,1732,433,571
+boot,src2_shoe_sandal_boot,5000,4998,3998,1000,2
+brogue,src1_shoes13k,2692,1905,1524,381,787
+clog,src1_shoes13k,2924,2470,1976,494,454
+sandal,src2_shoe_sandal_boot,5000,5000,4000,1000,0
+sneaker,src1_shoes13k,2766,2590,2072,518,176
