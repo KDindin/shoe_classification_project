@@ -46,6 +46,18 @@ the defence slides ("why did you do X?").
 | D33 | 2026-12-20 | Reported runs use a **stratified per-class subset** of the same split files: ≥ 1,000 train images per class, ~10,000 images total including validation (`--max-per-class-train 1000 --max-per-class-val 430` → 7,000 train / 2,961 val = 9,961). Full split (17,214 / 4,304) remains in `data/` | time constraints; class-balanced; split files untouched | `src/dataset.py` (`stratified_cap`), README §7, §14.2 |
 | D34 | 2026-12-20 | A smaller ~5,000-image subset (600 train + 150 val per class → 5,250) is used first to test and calibrate the code before the final ~10,000 runs | validate code and timing cheaply | README §14.2 |
 
+## Experiment 2 decisions (2026-12-20, after the experiment-1 phone-test evaluation)
+
+| # | Date | Decision | Why / evidence | Where recorded |
+|---:|---|---|---|---|
+| D35 | 2026-12-20 | **Experiment 2 is a separate experiment**: experiment-1 results and files (E01–E06, `data/train.csv`, `data/val.csv`, `configs/dataset.yaml`, `results/`) stay as they are; experiment-2 data, runs and results have their own files (E07–E12, `*_v2`, `configs/dataset_v2.yaml`) and are reported separately | experiment-1 results are the main reported results; the change is logged on its own | README §11.5, this table |
+| D36 | 2026-12-20 | New data source `src3_noobyogi_shoe` = `noobyogi0100/shoe-dataset` (CC0); **only `boots` → `boot` and `sandals` → `sandal`** are used; its `flip_flops`, `loafers`, `sneakers`, `soccer_shoes` are ignored | in experiment 1 `boot`/`sandal` came only from `src2` (136×102 px) and were never predicted on phone photos (phone F1 = 0 in every run) | `scripts/05_add_new_source.py`, README §11.5 |
+| D37 | 2026-12-20 | `boot` and `sandal`: **balanced old + new mix** (~1:1) in train and in val — new images 80/20 (seed 5113), old `src2` rows sampled to the same count (seed 5113). Keeping all 1,000 old rows would leave `src2` at about 3:1 over the new images. Other 5 classes unchanged from v1 | the old source stays the dominant style if all old rows are kept | `scripts/05_add_new_source.py`, `data/split_summary_v2.json` |
+| D38 | 2026-12-20 | Experiment 2 runs **both models, same 3 seeds**: E07–E09 scratch CNN (42/123/2026) and E10–E12 ResNet-18 (42/123/2026), same model configs as experiment 1, no size-limit flags | same design as experiment 1 (both models, same seeds) | README §11.5, §14.3b |
+| D39 | 2026-12-20 | `src.train` gets `--dataset-config` (default `configs/dataset.yaml`) and records the path in `experiments/<id>/config.json`; `src.evaluate` reads it from there | v2 runs use `data/val_v2.csv` for validation metrics, temperature and threshold without changing the experiment-1 default | `src/train.py`, `src/evaluate.py` |
+| D40 | 2026-12-20 | Experiment-2 phone-test numbers are **exploratory** | the phone test has already been evaluated once (experiment 1), so it is no longer a strictly unseen test | README §11.5 |
+| D41 | 2026-12-20 | Not done: upscaling `src2` images and synthetic background replacement of `src2` images | upscaling 136×102 adds no new pixels (no new detail); background replacement keeps the low-detail object and changes the source style the model is tested against | README §11.5 |
+
 ## Pending
 
 - Failure-analysis gallery (≥ 12 phone-test errors grouped by cause); demo test; weights release.

@@ -165,6 +165,7 @@ def train_one(
     seed: int,
     out_dir: Path,
     image_root: str | None = None,
+    dataset_config: str | None = None,
 ):
     """Train a single run (scratch CNN or ResNet-18, including the two-stage ResNet flow)."""
     import torch
@@ -172,7 +173,7 @@ def train_one(
 
     out_dir = Path(out_dir)
     ensure_dir(out_dir)
-    dcfg = dataset_cfg()
+    dcfg = dataset_cfg(dataset_config)
     # size-limited runs: stratified caps on the SAME split files (cfg["data_limit"])
     for k in ("max_per_class_train", "max_per_class_val"):
         if cfg.get("data_limit", {}).get(k):
@@ -425,7 +426,13 @@ def main(argv=None):
                     help="stratified cap per class on the train split (subset of data/train.csv; 0/None = full)")
     ap.add_argument("--max-per-class-val", type=int, default=None,
                     help="stratified cap per class on the validation split (subset of data/val.csv; 0/None = full)")
+    ap.add_argument("--dataset-config", default=None,
+                    help="dataset config yaml (default configs/dataset.yaml; e.g. configs/dataset_v2.yaml for experiment 2)")
     args = ap.parse_args(argv)
+
+    dataset_config = args.dataset_config
+    if dataset_config and not Path(dataset_config).is_absolute():
+        dataset_config = str(repo_path(dataset_config))
 
     cfg_path = Path(args.config)
     if not cfg_path.is_absolute():
@@ -470,12 +477,13 @@ def main(argv=None):
         "experiment_id": args.experiment_id,
         "seed": seed,
         "config_path": str(cfg_path),
+        "dataset_config_path": dataset_config or str(repo_path("configs", "dataset.yaml")),
         "config": cfg,
         "change": args.change,
         "env": {k: v for k, v in env.items() if k != "pip_freeze"},
     })
 
-    dcfg = dataset_cfg()
+    dcfg = dataset_cfg(dataset_config)
     model_name = cfg.get("model", "")
     log_row = {
         "experiment_id": args.experiment_id,
@@ -507,7 +515,8 @@ def main(argv=None):
     status = "ok"
     log_row["status"] = "running"   # overwritten below; never left empty in the log
     try:
-        res = train_one(cfg, args.experiment_id, seed, out_dir, image_root=args.train_root)
+        res = train_one(cfg, args.experiment_id, seed, out_dir, image_root=args.train_root,
+                        dataset_config=dataset_config)
         log_row.update({
             "best_epoch": res["best_epoch"],
             "train_loss": f"{res['train_loss']:.4f}",

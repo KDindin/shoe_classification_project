@@ -1,0 +1,88 @@
+# Dataset + preprocessing configuration — DSSC5113 Final Project
+# EXPERIMENT 2 dataset config (boot/sandal second source 'src3_noobyogi_shoe').
+# Same preprocessing / classes / test files as configs/dataset.yaml; only the
+# train/val lists and the version labels differ.  Data: scripts/05_add_new_source.py.
+# Pass with `--dataset-config configs/dataset_v2.yaml` to src.train (src.evaluate
+# reads the path from the run's config.json).  Experiment 1 (E01-E06) uses
+# configs/dataset.yaml and data/train.csv, data/val.csv (unchanged).
+
+# ---------------------------------------------------------------------------
+# Classes — fixed order everywhere (reports, predictions, confusion matrices)
+# ---------------------------------------------------------------------------
+classes:
+  - ballet_flat
+  - boat_shoe
+  - boot
+  - brogue
+  - clog
+  - sandal
+  - sneaker
+
+# ---------------------------------------------------------------------------
+# Image lists (paths relative to the repository root)
+# ---------------------------------------------------------------------------
+train_csv: data/train_v2.csv       # v1 rows for the other 5 classes + balanced old+new boot/sandal
+val_csv: data/val_v2.csv           # same columns as train.csv (rel,source,source_class,project_class,sha256)
+test_labels_csv: data/test_labels.csv
+test_manifest_csv: data/test_manifest.csv
+test_root: .                        # test_manifest.relative_path is repo-relative
+
+# Kaggle: the public datasets are mounted read-only at /kaggle/input, and the
+# `rel` column of train.csv/val.csv is relative to that mount.
+train_image_root: /kaggle/input
+
+# Local (e.g. Colab / a machine where the datasets are unpacked): set
+#   train_image_root: /content/datasets
+# or override with --train-root on the command line.
+
+split_version: split-v2-seed5113    # split_summary_v2.json: new images 80/20, old src2 sampled 1:1, seed 5113
+dataset_version: public-v2-new-boot-sandal   # v1 + src3_noobyogi_shoe (boots->boot, sandals->sandal)
+
+# ---------------------------------------------------------------------------
+# Input geometry (plan 5.2)
+# ---------------------------------------------------------------------------
+image_size: 224
+resize: letterbox                   # aspect-ratio-preserving resize + padding (no centre crop)
+letterbox_pad_color: [0, 0, 0]      # black; padding is added symmetrically
+letterbox_rounding: round-up        # new_w = ceil(w*s), new_h = ceil(h*s)
+exif_orientation: true              # Pillow ImageOps.exif_transpose (driver: PIL)
+color_mode: RGB
+
+# ---------------------------------------------------------------------------
+# Normalisation (plan 5.3) — ImageNet mean/std for BOTH models.
+# For the scratch CNN the same ImageNet normalisation is used so the two
+# models share the same deterministic inference pipeline and the only
+# difference between them is the model itself.
+# ---------------------------------------------------------------------------
+normalization:
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
+
+# ---------------------------------------------------------------------------
+# Training-only augmentation (plan 7.5).  Applied to TRAIN images only.
+# Moderate values chosen so the shoe identity is not changed:
+#   - horizontal flip     p=0.5 (shoes are left/right symmetric for labels)
+#   - random resized crop scale (0.8, 1.0), aspect (0.9, 1.1)  — moderate
+#   - small rotation      +-10 degrees (fill=letterbox pad colour)
+#   - brightness/contrast +-0.2 / +-0.2
+#   - mild colour jitter  saturation 0.2, hue 0.02
+# Training images first go through the deterministic letterbox, then the
+# random ops are applied on the 224x224 canvas (rotation/colour) or crop the
+# float tensor (resized crop).  Validation/test: NO augmentation.
+# ---------------------------------------------------------------------------
+train_augmentation:
+  name: moderate_v1
+  horizontal_flip_p: 0.5
+  rrc_scale: [0.8, 1.0]
+  rrc_ratio: [0.9, 1.1]
+  rotation_deg: 10
+  brightness: 0.2
+  contrast: 0.2
+  saturation: 0.2
+  hue: 0.02
+  # augmentation is applied to the letterboxed RGB PIL image before ToTensor+Normalize;
+  # the random resized crop is applied to the letterboxed canvas, so it never changes
+  # the 224x224 output size.
+
+val_transform: deterministic         # letterbox -> ToTensor -> Normalize, no augmentation
+test_transform: deterministic        # identical to validation

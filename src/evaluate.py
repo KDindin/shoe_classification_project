@@ -122,7 +122,12 @@ def evaluate_experiment(exp_id: str, experiments_root: Path = None, image_root: 
     exp_dir = experiments_root / exp_id
     model, info = _load_experiment(exp_dir)
 
-    dcfg = dataset_cfg()
+    # dataset config: the run's config.json records dataset_config_path
+    # (default configs/dataset.yaml; experiment 2 runs use configs/dataset_v2.yaml)
+    ds_cfg_path = (info.get("config") or {}).get("dataset_config_path")
+    if ds_cfg_path and not Path(ds_cfg_path).exists():
+        ds_cfg_path = None
+    dcfg = dataset_cfg(ds_cfg_path)
     # size-limited runs: the experiment's config.json records its data_limit
     # (stratified caps on train/val); apply the VAL cap so validation metrics,
     # temperature and threshold use exactly the validation subset of that run.

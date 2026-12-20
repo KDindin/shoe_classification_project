@@ -127,3 +127,31 @@ ResNet-18 mean 0.4740 → 0.3693.
 Phone selective prediction: scratch CNN coverage ≈ 0 (validation-selected
 threshold 0.80–0.83, almost nothing accepted); ResNet-18 coverage ≈ 0.66 with
 selective accuracy ≈ 0.42 (above the ≈ 0.35 overall phone accuracy).
+
+## Experiment 2 — second source for `boot` and `sandal` (2026-12-20, in progress)
+
+Separate experiment (decisions D35–D41, README §11.5). Experiment-1 files and
+results are not modified.
+
+- **Reason:** on the phone test `boot` and `sandal` are never predicted (F1 = 0
+  in all six runs) although validation F1 is 0.91–1.00; both classes came only
+  from `src2` (136 × 102 px thumbnails).
+- **New source `src3_noobyogi_shoe`:** `noobyogi0100/shoe-dataset` (CC0); only
+  `boots` → `boot`, `sandals` → `sandal`; other 4 classes of that dataset
+  ignored.
+- **Mix:** balanced old + new (~1:1) for `boot` and `sandal` in train and val;
+  new images 80/20 (seed 5113), old `src2` rows sampled to the same count.
+  Other 5 classes identical to v1.
+- **Code (done, tested locally on synthetic data):**
+  `scripts/05_add_new_source.py` (writes `new_source.csv`, `train_v2.csv`,
+  `val_v2.csv`, `split_summary_v2.json`, `cleaning_report_v2.csv`),
+  `configs/dataset_v2.yaml`, `--dataset-config` in `src.train` (recorded as
+  `dataset_config_path` in `experiments/<id>/config.json`), `src.evaluate`
+  reads that path.
+- **Bug found in the local test:** `len(nt[cls])` on a Counter of counts
+  (`TypeError: object of type 'int' has no len()`); fixed — the old-`src2`
+  sample size now uses the new train/val list lengths.
+- **Pending:** run `scripts/05_add_new_source.py` on Kaggle with the third
+  dataset attached, add the v2 data files, train E07–E09 (scratch CNN) and
+  E10–E12 (ResNet-18), seeds 42/123/2026, `--dataset-config configs/dataset_v2.yaml`,
+  then evaluate once — experimental phone-test numbers (exploratory).
