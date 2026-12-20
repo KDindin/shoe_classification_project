@@ -1,0 +1,7 @@
+point_estimate,ci_low,ci_high,n_boot,seed,resampling,experiment_id,model
+0.6294345626698069,0.595573829863052,0.6620084653356512,5000,42,independent resampling of validation and phone-test sets,E01,scratch_cnn
+0.6191905103655043,0.5846289135841944,0.6535014588923451,5000,123,independent resampling of validation and phone-test sets,E02,scratch_cnn
+0.5257175032741429,0.4901435309066994,0.5611480317747509,5000,2026,independent resampling of validation and phone-test sets,E03,scratch_cnn
+0.6118223712087639,0.5586671925494312,0.6726801265984949,5000,42,independent resampling of validation and phone-test sets,E04,resnet18
+0.6212057004868214,0.5731644121142128,0.6747378738778573,5000,123,independent resampling of validation and phone-test sets,E05,resnet18
+0.612853015938515,0.5600773417664302,0.6732061801547998,5000,2026,independent resampling of validation and phone-test sets,E06,resnet18

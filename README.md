@@ -3,8 +3,8 @@
 **Course:** DSSC5113 Final Project — Option A: *Can you trust your model outside the lab?*
 
 **Status:** In progress.
-- **Done:** test set collected, labeled and frozen (`labeled_test_set/`, 209 images, tag `test-set-v1`); public training data audited, reviewed and split (**21,518 images: 17,214 train / 4,304 validation**, seed 5113, `data/`); training/evaluation code (`src/`, `configs/`, `demo.py`); code-test runs T01–T02 and training runs E01–E06 on the ~10,000-image subset (`experiments/`, `notebooks/02_step3_training.ipynb`) — validation metrics logged.
-- **Pending:** final phone-test evaluation (`src.evaluate`, one run), comparison tables and confidence intervals, calibration/selective-prediction analysis, report and slides. Phone-test values are `TBD`.
+- **Done:** test set collected, labeled and frozen (`labeled_test_set/`, 209 images, tag `test-set-v1`); public training data audited, reviewed and split (**21,518 images: 17,214 train / 4,304 validation**, seed 5113, `data/`); training/evaluation code (`src/`, `configs/`, `demo.py`); code-test runs T01–T02 and training runs E01–E06 on the ~10,000-image subset (`experiments/`, `notebooks/02_step3_training.ipynb`); final phone-test evaluation once (`results/`, `predictions/`, `reports/figures/`) — §11.
+- **Pending:** failure-analysis gallery (≥ 12 errors with causes), one-command demo test on a new image, model weight download links, report and slides.
 
 ---
 
@@ -20,7 +20,7 @@
 8. [Preprocessing](#8-preprocessing)
 9. [Models](#9-models)
 10. [Experiments, seeds and metrics](#10-experiments-seeds-and-metrics)
-11. [Results (pending)](#11-results-pending)
+11. [Results](#11-results)
 12. [Repository layout](#12-repository-layout)
 13. [Environment and compute](#13-environment-and-compute)
 14. [Commands](#14-commands)
@@ -340,36 +340,68 @@ Seeds are set and recorded for Python, NumPy, PyTorch and CUDA. Each run saves: 
 - **Calibration:** reliability diagram with a documented binning rule (initially 15 bins), ECE before and after temperature scaling; temperature fitted on validation data only.
 - **Selective prediction:** accept if max softmax probability ≥ τ, else abstain; coverage vs. selective accuracy curve; τ chosen on validation data only; report coverage, selective accuracy, accepted and abstained counts on the phone test.
 
-## 11. Results (in progress)
+## 11. Results
 
-> Training runs E01–E06 are logged (validation numbers below, from `experiments/experiment_log.csv` / `experiments/E0x/metrics_val.json`). Phone-test evaluation, calibration and selective-prediction values are `TBD` until `src.evaluate` is run.
+> Runs E01–E06 on the ~10,000-image subset (7,000 train / 2,961 val), phone test = frozen 209 photos. Values from `results/summary.csv` / `results/tables.md` (recomputed from saved predictions — see `predictions/`); per-run numbers are in `experiments/experiment_log.csv`, `experiments/E0x/metrics_val.json` and `results/E0x/summary.json`. Figures: `reports/figures/` (`<exp>_training_curves.png`, `<exp>_confusion_phone.png`, `<exp>_reliability_phone_{before,after}.png`, `<exp>_coverage_phone.png`, `class_distribution.png`).
 
 ### 11.1 Main model comparison
 
 | Model | Seed | Validation macro-F1 | Phone-test macro-F1 | Domain drop |
 |---|---:|---:|---:|---:|
-| Scratch CNN | 42 | 0.6905 | TBD | TBD |
-| Scratch CNN | 123 | 0.6966 | TBD | TBD |
-| Scratch CNN | 2026 | 0.6130 | TBD | TBD |
-| ResNet-18 | 42 | 0.9179 | TBD | TBD |
-| ResNet-18 | 123 | 0.9105 | TBD | TBD |
-| ResNet-18 | 2026 | 0.9070 | TBD | TBD |
+| Scratch CNN | 42 | 0.6905 | 0.0611 | +0.6294 |
+| Scratch CNN | 123 | 0.6966 | 0.0775 | +0.6192 |
+| Scratch CNN | 2026 | 0.6130 | 0.0873 | +0.5257 |
+| ResNet-18 | 42 | 0.9179 | 0.3061 | +0.6118 |
+| ResNet-18 | 123 | 0.9105 | 0.2893 | +0.6212 |
+| ResNet-18 | 2026 | 0.9070 | 0.2942 | +0.6129 |
+
+Mean ± SD over the three seeds: Scratch CNN validation 0.6667 ± 0.0466, phone 0.0753 ± 0.0132, domain drop +0.5914 ± 0.0572; ResNet-18 validation 0.9118 ± 0.0056, phone 0.2965 ± 0.0086, domain drop +0.6153 ± 0.0051.
+
+| Comparison | Point | 95 % CI |
+|---|---:|---|
+| Paired bootstrap, phone macro-F1: ResNet-18 − scratch CNN, seed 42 (E04 − E01) | +0.2450 | [0.1840, 0.3009] |
+| … seed 123 (E05 − E02) | +0.2118 | [0.1575, 0.2642] |
+| … seed 2026 (E06 − E03) | +0.2069 | [0.1462, 0.2628] |
+
+Domain-drop 95 % CI (independent resampling, 5,000 iterations): E01 [0.5956, 0.6620]; E02 [0.5846, 0.6535]; E03 [0.4901, 0.5611]; E04 [0.5587, 0.6727]; E05 [0.5732, 0.6747]; E06 [0.5601, 0.6732].
 
 ### 11.2 Calibration
 
-| Model | Domain | ECE before | ECE after | Temperature |
-|---|---|---:|---:|---|
-| Scratch CNN | Validation | TBD | TBD | TBD |
-| Scratch CNN | Phone test | TBD | TBD | Validation-fitted |
-| ResNet-18 | Validation | TBD | TBD | TBD |
-| ResNet-18 | Phone test | TBD | TBD | Validation-fitted |
+Per-run values (ECE, 15 bins; temperature fitted on validation only):
+
+| Experiment | Model | Seed | Temperature | Validation ECE before → after | Phone ECE before → after |
+|---|---|---:|---:|---:|---:|
+| E01 | Scratch CNN | 42 | 0.9547 | 0.0404 → 0.0273 | 0.3162 → 0.3252 |
+| E02 | Scratch CNN | 123 | 0.9702 | 0.0333 → 0.0316 | 0.2844 → 0.2902 |
+| E03 | Scratch CNN | 2026 | 1.0620 | 0.0177 → 0.0238 | 0.2445 → 0.2309 |
+| E04 | ResNet-18 | 42 | 1.9121 | 0.0437 → 0.0072 | 0.5084 → 0.3798 |
+| E05 | ResNet-18 | 123 | 1.7747 | 0.0422 → 0.0119 | 0.4616 → 0.3282 |
+| E06 | ResNet-18 | 2026 | 1.2548 | 0.0212 → 0.0193 | 0.4520 → 0.3999 |
+
+Mean ± SD over seeds: Scratch CNN temperature 0.9956 ± 0.0580, phone ECE 0.2817 ± 0.0359 → 0.2821 ± 0.0477; ResNet-18 temperature 1.6472 ± 0.3467, phone ECE 0.4740 ± 0.0302 → 0.3693 ± 0.0370, validation ECE 0.0128 ± 0.0061 after scaling.
 
 ### 11.3 Selective prediction
 
-| Model | Threshold | Domain | Coverage | Selective accuracy |
-|---|---|---|---:|---:|
-| Scratch CNN | Validation-selected | Phone test | TBD | TBD |
-| ResNet-18 | Validation-selected | Phone test | TBD | TBD |
+Threshold τ selected on validation only (temperature-scaled probabilities); applied unchanged to the phone test (209 images):
+
+| Experiment | Model | Seed | τ | Phone coverage | Phone selective accuracy | Accepted | Abstained |
+|---|---|---:|---:|---:|---:|---:|---:|
+| E01 | Scratch CNN | 42 | 0.8215 | 0.0048 | 0.0000 | 1 | 208 |
+| E02 | Scratch CNN | 123 | 0.8024 | 0.0000 | 0.0000 | 0 | 209 |
+| E03 | Scratch CNN | 2026 | 0.8274 | 0.0000 | 0.0000 | 0 | 209 |
+| E04 | ResNet-18 | 42 | 0.6050 | 0.6842 | 0.4266 | 143 | 66 |
+| E05 | ResNet-18 | 123 | 0.5810 | 0.6555 | 0.4453 | 137 | 72 |
+| E06 | ResNet-18 | 2026 | 0.6526 | 0.6459 | 0.3778 | 135 | 74 |
+
+Mean ± SD over seeds: Scratch CNN phone coverage 0.0016 ± 0.0028; ResNet-18 phone coverage 0.6619 ± 0.0199, selective accuracy 0.4165 ± 0.0348.
+
+### 11.4 Observations
+
+- Large domain drop for both models: ResNet-18 validation macro-F1 0.91 → phone 0.30; Scratch CNN 0.67 → 0.08. The paired bootstrap difference on the phone test (ResNet-18 − scratch CNN) is positive in all seeds (≈ +0.21 to +0.25; CIs exclude 0).
+- On the phone test the models never predict `boot` (64 photos) or `sandal` (10 photos): per-class phone F1 = 0 for both classes in every run (ResNet-18, seed 42: `boot` mostly predicted as `sneaker` (34) or `clog` (18), `sandal` mostly as `sneaker` (8)). `brogue` is the strongest phone class (F1 0.61–0.65 ResNet).
+- Calibration: temperature scaling improves validation ECE strongly for ResNet-18 and reduces phone ECE (0.47 → 0.37 mean) but phone ECE remains high (confidence still overestimated on the phone domain).
+- Selective prediction: for the scratch CNN the validation-selected threshold is so high that almost nothing is accepted on the phone test (coverage ≈ 0); for ResNet-18, ~66 % coverage with ~42 % selective accuracy — higher than overall phone accuracy (≈ 35 %), but absolute numbers stay low.
+- Training: ResNet-18 early-stopped in all seeds (best epochs 17 / 13 / 8); scratch CNN best epochs 27 / 27 / 12, seed 2026 stopped early at epoch 19.
 
 ## 12. Repository layout
 

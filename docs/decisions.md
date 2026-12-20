@@ -48,5 +48,5 @@ the defence slides ("why did you do X?").
 
 ## Pending
 
-- Final phone-test evaluation (`src.evaluate`, one run); calibration / selective-prediction results.
+- Failure-analysis gallery (≥ 12 phone-test errors grouped by cause); demo test; weights release.
 - Near-duplicate (perceptual) check on the training data — optional, not done (only exact SHA-256 dedup was done).

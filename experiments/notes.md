@@ -90,5 +90,40 @@ Observations (validation only):
 - ResNet-18 is close to saturated after ~10 fine-tune epochs (best epochs 8/13/17),
   train loss falls to 0.03–0.17 while val loss rises after the best epoch —
   overfitting; early stopping cut the fine-tune stage in all three seeds.
-- All runs used the deterministic flag; result numbers are validation only
-  (the phone-test evaluation is a separate, later step — not yet run).
+- All runs used the deterministic flag. These are validation numbers; the
+  phone-test evaluation is described below.
+
+## Final phone-test evaluation (2026-12-20, run once after E01–E06)
+
+Command (Kaggle, notebook `02_step3_training.ipynb` cell 19):
+`python -m src.evaluate --experiments E01 E02 E03 E04 E05 E06`, then
+`python -m src.compare`, `python -m src.plots --experiments E01 ... E06`.
+Artifacts: `results/` (`summary.csv`, `tables.md`, `domain_drop_ci.csv`,
+`paired_bootstrap_ci.csv`, `E0x/summary.json`), `predictions/validation/E0x/`,
+`predictions/phone_test/E0x/`, `reports/figures/`. The `git pull` in that cell
+reported local changes (the run outputs exist in the working copy) and was
+aborted; evaluation still ran from the already-checked-out code
+(5c88f9b; the later commit 9ba8ef3 changed only docs/data).
+
+| Exp | Model | Seed | Val macro-F1 | Phone macro-F1 | Domain drop | T | τ | Phone coverage | Phone selective acc |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| E01 | scratch_cnn | 42 | 0.6905 | 0.0611 | +0.6294 | 0.9547 | 0.8215 | 0.0048 | 0.0000 |
+| E02 | scratch_cnn | 123 | 0.6966 | 0.0775 | +0.6192 | 0.9702 | 0.8024 | 0.0000 | 0.0000 |
+| E03 | scratch_cnn | 2026 | 0.6130 | 0.0873 | +0.5257 | 1.0620 | 0.8274 | 0.0000 | 0.0000 |
+| E04 | resnet18 | 42 | 0.9179 | 0.3061 | +0.6118 | 1.9121 | 0.6050 | 0.6842 | 0.4266 |
+| E05 | resnet18 | 123 | 0.9105 | 0.2893 | +0.6212 | 1.7747 | 0.5810 | 0.6555 | 0.4453 |
+| E06 | resnet18 | 2026 | 0.9070 | 0.2942 | +0.6129 | 1.2548 | 0.6526 | 0.6459 | 0.3778 |
+
+Paired bootstrap phone macro-F1 (ResNet-18 − scratch CNN, same phone indices):
++0.2450 [0.1840, 0.3009] (seed 42), +0.2118 [0.1575, 0.2642] (123),
++0.2069 [0.1462, 0.2628] (2026).
+Domain-drop CI: see `results/domain_drop_ci.csv`.
+Phone-test per-class F1 (E04): ballet_flat 0.26, boat_shoe 0.43, boot 0.00,
+brogue 0.61, clog 0.42, sandal 0.00, sneaker 0.42. On the phone test the models
+never predict `boot` or `sandal` (max predicted probability 0.035 / 0.006 for
+E04) although both classes are strong on validation.
+Phone ECE (15 bins) before → after temperature: scratch CNN mean 0.2817 → 0.2821,
+ResNet-18 mean 0.4740 → 0.3693.
+Phone selective prediction: scratch CNN coverage ≈ 0 (validation-selected
+threshold 0.80–0.83, almost nothing accepted); ResNet-18 coverage ≈ 0.66 with
+selective accuracy ≈ 0.42 (above the ≈ 0.35 overall phone accuracy).

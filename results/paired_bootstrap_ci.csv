@@ -1,0 +1,4 @@
+point_estimate,ci_low,ci_high,n_boot,seed,resampling,model_a,experiment_a,seed_a,model_b,experiment_b,seed_b,the_same_seed
+0.24499758551205641,0.18401141693970688,0.3009274185520151,5000,5113,paired over the same sampled phone-test image indices,scratch_cnn,E01,42,resnet18,E04,42,True
+0.21183439362230452,0.15749177374830114,0.2642370710632031,5000,5113,paired over the same sampled phone-test image indices,scratch_cnn,E02,123,resnet18,E05,123,True
+0.20689028595667974,0.14622335705682366,0.26275195073344565,5000,5113,paired over the same sampled phone-test image indices,scratch_cnn,E03,2026,resnet18,E06,2026,True

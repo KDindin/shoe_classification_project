@@ -138,7 +138,16 @@ Results: `experiments/notes.md`, `experiments/experiment_log.csv`,
 E01 0.6905, E02 0.6966, E03 0.6130 (scratch CNN); E04 0.9179, E05 0.9105,
 E06 0.9070 (ResNet-18).
 
+## 9b. Final phone-test evaluation (2026-12-20, run once)
+
+`src.evaluate --experiments E01 ... E06`, `src.compare`, `src.plots` run in the
+Kaggle notebook after all training. Outputs: `results/` (per-run `summary.json`,
+`summary.csv`, `tables.md`, `domain_drop_ci.csv`, `paired_bootstrap_ci.csv`),
+`predictions/validation|phone_test/E0x/predictions.csv` (+ `_T1`), `reports/figures/`.
+Numbers: README §11, `experiments/notes.md`. The per-run `summary.json` contains
+per-class tables, confusion matrices, reliability bins and coverage curves.
+
 ## 10. Pending
 
-- Final phone-test evaluation (`src.evaluate`, one run), `src.compare`, `src.plots` — not yet run.
-- `src/plots.py` not yet run on real results.
+- Failure-analysis gallery (≥ 12 phone-test errors grouped by cause).
+- `demo.py` test on a new image; publish `best.pt` weights (GitHub Release) and links.

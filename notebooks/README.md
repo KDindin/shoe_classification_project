@@ -7,7 +7,7 @@ the code itself lives in `scripts/`, `src/`, `configs/`.
 | Notebook | Step | Content |
 |---|---|---|
 | `01_step2_data_preparation.ipynb` | Phase 2 (data) | public-data audit, review-pack export, label-override upload, final train/validation split — cells and outputs of the actual run |
-| `02_step3_training.ipynb` | Phase 3 (training) | clone repo → install → code-test runs T01/T02 (~5,000 subset) → training runs E01–E06 (~10,000 subset) → zip of experiment outputs — cells and outputs of the actual Kaggle run |
+| `02_step3_training.ipynb` | Phase 3–5 (training, evaluation) | clone repo → install → code-test runs T01/T02 (~5,000 subset) → training runs E01–E06 (~10,000 subset) → final phone-test evaluation (`src.evaluate`), `src.compare`, `src.plots` → zip of outputs — cells and outputs of the actual Kaggle run |
 
 ## How the notebooks were run
 
@@ -22,7 +22,7 @@ the code itself lives in `scripts/`, `src/`, `configs/`.
 
 ## Pending
 
-- Final evaluation notebook (phone-test evaluation once, after all training).
+- Failure-analysis gallery notebook (if produced separately).
 
 ## Updating the notebooks after a run
 
