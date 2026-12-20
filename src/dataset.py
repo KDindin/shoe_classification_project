@@ -153,11 +153,39 @@ def dataset_cfg(config_path=None) -> dict:
     return load_yaml(path)
 
 
+def stratified_cap(rows: list, per_class: int, seed: int = 5113) -> list:
+    """Deterministic per-class subset of the split rows (for the size-limited runs).
+
+    Keeps at most `per_class` rows of EVERY project class (all rows of a class if
+    it has fewer).  Order inside a class is shuffled with `seed`, then the first
+    `per_class` rows are kept and the result is sorted back to the original
+    file order (so the subset does not depend on dict ordering elsewhere).
+    `per_class` None/0 -> all rows returned unchanged.
+    """
+    import random
+
+    if not per_class:
+        return rows
+    by_class = {}
+    for i, r in enumerate(rows):
+        by_class.setdefault(r["project_class"], []).append(i)
+    rng = random.Random(seed)
+    keep = set()
+    for cls in sorted(by_class):
+        idx = by_class[cls]
+        rng.shuffle(idx)
+        keep.update(sorted(idx)[:int(per_class)])
+    return [r for i, r in enumerate(rows) if i in keep]
+
+
 def make_train_val_datasets(cfg: dict, image_root=None):
     """Build (train_ds, val_ds) from the split CSVs and dataset.yaml.
 
     Train -> deterministic letterbox + moderate augmentation (plan 7.5).
     Val   -> deterministic letterbox only (no augmentation).
+    Optional size limits (cfg: max_per_class_train / max_per_class_val, or the
+    CLI flags of src.train) take a stratified subset of the SAME split files;
+    the split files themselves are never modified.
     """
     image_root = image_root or cfg.get("train_image_root", "/kaggle/input")
     size = int(cfg.get("image_size", 224))
@@ -167,9 +195,14 @@ def make_train_val_datasets(cfg: dict, image_root=None):
     exif = bool(cfg.get("exif_orientation", True))
     aug = cfg.get("train_augmentation", {})
     rounding = cfg.get("letterbox_rounding", "round-up")
+    seed = int(cfg.get("subset_seed", 5113))
 
     train_rows = load_split_csv(os.path.join(REPO_ROOT, cfg.get("train_csv", "data/train.csv")))
     val_rows = load_split_csv(os.path.join(REPO_ROOT, cfg.get("val_csv", "data/val.csv")))
+    if cfg.get("max_per_class_train"):
+        train_rows = stratified_cap(train_rows, int(cfg["max_per_class_train"]), seed=seed)
+    if cfg.get("max_per_class_val"):
+        val_rows = stratified_cap(val_rows, int(cfg["max_per_class_val"]), seed=seed)
 
     train_tf = build_train_transform(
         size=size, mean=mean, std=std, pad_color=pad, exif_orientation=exif, aug=aug,
@@ -195,6 +228,8 @@ def make_val_dataset(cfg: dict, image_root=None):
     exif = bool(cfg.get("exif_orientation", True))
     rounding = cfg.get("letterbox_rounding", "round-up")
     val_rows = load_split_csv(os.path.join(REPO_ROOT, cfg.get("val_csv", "data/val.csv")))
+    if cfg.get("max_per_class_val"):
+        val_rows = stratified_cap(val_rows, int(cfg["max_per_class_val"]), seed=int(cfg.get("subset_seed", 5113)))
     val_tf = build_inference_transform(size=size, mean=mean, std=std, pad_color=pad,
                                        exif_orientation=exif, rounding=rounding)
     return ShoeSplitDataset(val_rows, image_root, val_tf, return_meta=True)

@@ -267,6 +267,7 @@ Checks run on the two CSV files (all pass):
 - `src1`'s own Train/Valid/Test split is **ignored** (523 duplicate groups span those folders → leakage if used); `src1` and `src2` have **no** shared duplicate.
 - No phone-test image ever enters the public training set. **Train, validation and phone test stay strictly separate.**
 - Class counts are reported before/after cleaning and after splitting (`docs/data_cleaning.md` §2); imbalance remedies (class-weighted loss, weighted sampling) are tested as separate validation-selected experiments, one factor at a time.
+- **Size-limited runs (decision D33):** the reported runs use a stratified per-class subset of the same split files — ≥ 1,000 train images per class, ~10,000 images total (train + val). A smaller ~5,000-image subset is used first to test/calibrate the code. The flags are in §14.2; the split files are not modified.
 
 ## 8. Preprocessing
 
@@ -457,6 +458,16 @@ python -m src.train --config configs/resnet18.yaml    --experiment-id E06 --seed
 ```
 
 `--train-root` overrides `/kaggle/input` (image root of the `rel` paths).
+
+**Size-limited runs** (stratified subset of the same split files; `data/train.csv` / `data/val.csv` are not modified) — `--max-per-class-train N` and `--max-per-class-val M` keep at most N / M rows of every class (subset seed 5113):
+
+| Stage | Flags | Train | Val | Total | Per class (train + val) |
+|---|---|---:|---:|---:|---|
+| Code test / calibration | `--max-per-class-train 600 --max-per-class-val 150` | 4,200 | 1,050 | 5,250 | 600 + 150 = 750 |
+| Final runs | `--max-per-class-train 1000 --max-per-class-val 430` | 7,000 | 2,961 | 9,961 | 1,000 + 381–430 = 1,381–1,430 |
+| Full split (reference) | (no flags) | 17,214 | 4,304 | 21,518 | 1,524–5,000 |
+
+The subset used by a run is recorded in `experiments/<id>/config.json` (`data_limit`), `metrics_val.json` (`num_train`, `num_val`) and the experiment-log `notes`; `src/evaluate` uses the same validation subset as the run it evaluates.
 
 ### 14.3 Final evaluation (run once, after all six runs)
 

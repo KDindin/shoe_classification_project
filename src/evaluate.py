@@ -123,6 +123,13 @@ def evaluate_experiment(exp_id: str, experiments_root: Path = None, image_root: 
     model, info = _load_experiment(exp_dir)
 
     dcfg = dataset_cfg()
+    # size-limited runs: the experiment's config.json records its data_limit
+    # (stratified caps on train/val); apply the VAL cap so validation metrics,
+    # temperature and threshold use exactly the validation subset of that run.
+    exp_cfg = (info.get("config") or {}).get("config", {}) or {}
+    data_limit = exp_cfg.get("data_limit") or {}
+    if data_limit.get("max_per_class_val"):
+        dcfg["max_per_class_val"] = int(data_limit["max_per_class_val"])
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     image_root = image_root or dcfg.get("train_image_root", "/kaggle/input")
 

@@ -80,7 +80,23 @@ Per experiment:
 - `python demo.py --image <file> --weights experiments/<id>/best.pt` → predicted
   class, probabilities, abstention decision using `T` and `τ`.
 
-## 6. Verification performed without a GPU
+## 6. Size-limited runs (decision D33/D34)
+
+`--max-per-class-train N` / `--max-per-class-val M` on `src.train` (or
+`max_per_class_train` / `max_per_class_val` keys in the config) take a stratified
+per-class subset of the SAME `data/train.csv` / `data/val.csv` rows
+(`stratified_cap`, seed 5113; the split files are not modified).
+
+| Stage | Flags | Train | Val | Total |
+|---|---|---:|---:|---:|
+| Code test / calibration | `--max-per-class-train 600 --max-per-class-val 150` | 4,200 | 1,050 | 5,250 |
+| Final runs | `--max-per-class-train 1000 --max-per-class-val 430` | 7,000 | 2,961 | 9,961 |
+
+Recorded in `experiments/<id>/config.json` (`data_limit`), `metrics_val.json`
+(`num_train`, `num_val`, `data_limit`) and the log `notes`; `src.evaluate` applies
+the same validation cap from the run's `config.json`.
+
+## 7. Verification performed without a GPU
 
 All Python files pass `py_compile` (Python 3.12) and a tree-sitter Python parse.
 YAML files parse. Unit tests on the non-torch logic passed (macro-F1, per-class
@@ -96,7 +112,7 @@ Bugs found and fixed during the smoke test:
    (replaced by picklable transform classes);
 4. `confidence` string vs float comparison in the accepted column.
 
-## 7. Pending
+## 8. Pending
 
 - GPU training runs E01–E06 (Kaggle / Colab); `src/plots.py` not yet run on real results.
 - Exact dependency pins in `requirements.txt` after the first run (`env_*.json` holds `pip freeze`).

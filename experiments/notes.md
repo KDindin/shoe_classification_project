@@ -23,6 +23,15 @@ runs pending (code written and smoke-tested locally).
   missing output directory before first checkpoint save; transforms not picklable
   for DataLoader workers; string/float comparison in the `accepted` column.
 
+## Training data size (2026-12-20)
+
+- Final goal: ≥ 1,000 train images per class, ~10,000 images total (train + val).
+- Flags: `--max-per-class-train 1000 --max-per-class-val 430` → 7,000 train /
+  2,961 val = 9,961 (stratified subset of the same split files).
+- First: code test/calibration run on ~5,000 images:
+  `--max-per-class-train 600 --max-per-class-val 150` → 4,200 train / 1,050 val = 5,250.
+- Full split in `data/` unchanged (17,214 / 4,304).
+
 ## Training runs
 
 _Pending — one entry per run: what changed, expected effect, result, next decision._

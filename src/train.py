@@ -173,6 +173,10 @@ def train_one(
     out_dir = Path(out_dir)
     ensure_dir(out_dir)
     dcfg = dataset_cfg()
+    # size-limited runs: stratified caps on the SAME split files (cfg["data_limit"])
+    for k in ("max_per_class_train", "max_per_class_val"):
+        if cfg.get("data_limit", {}).get(k):
+            dcfg[k] = int(cfg["data_limit"][k])
     model_name = cfg.get("model", cfg.get("model_name", "scratch_cnn"))
     if not (out_dir / "config.json").exists():
         write_json(out_dir / "config.json", {
@@ -363,6 +367,9 @@ def train_one(
         "best_epoch": int(best["epoch"]),
         "best_stage": best["stage"],
         "checkpoint": str(best_path),
+        "num_train": int(len(train_ds)),
+        "num_val": int(len(val_ds)),
+        "data_limit": cfg.get("data_limit"),
     })
 
     # save validation predictions (plan: saved validation predictions, CSV/JSON)
@@ -387,6 +394,8 @@ def train_one(
         "train_loss": float(best["train_loss"]),
         "training_time": round(training_time, 2),
         "epochs_run": global_epoch,
+        "num_train": int(len(train_ds)),
+        "num_val": int(len(val_ds)),
         "checkpoint": str(best_path),
         "params": count_parameters(model),
     }
@@ -412,6 +421,10 @@ def main(argv=None):
     ap.add_argument("--change", default=None, help="for additional experiments: what changed vs the baseline")
     ap.add_argument("--set", nargs="*", default=None,
                     help="config overrides for additional experiments, e.g. --set learning_rate=0.002 loss=weighted_cross_entropy")
+    ap.add_argument("--max-per-class-train", type=int, default=None,
+                    help="stratified cap per class on the train split (subset of data/train.csv; 0/None = full)")
+    ap.add_argument("--max-per-class-val", type=int, default=None,
+                    help="stratified cap per class on the validation split (subset of data/val.csv; 0/None = full)")
     args = ap.parse_args(argv)
 
     cfg_path = Path(args.config)
@@ -431,6 +444,13 @@ def main(argv=None):
                     v = v.lower() == "true"
         cfg[k] = v
     seed = int(args.seed if args.seed is not None else cfg.get("seed", 42))
+
+    # optional size-limited runs (stratified subset of the SAME split files)
+    if args.max_per_class_train is not None or args.max_per_class_val is not None:
+        cfg["data_limit"] = {
+            "max_per_class_train": int(args.max_per_class_train or 0),
+            "max_per_class_val": int(args.max_per_class_val or 0),
+        }
 
     out_root = Path(args.out_root) if args.out_root else repo_path("experiments")
     out_dir = ensure_dir(out_root / args.experiment_id)
@@ -469,6 +489,12 @@ def main(argv=None):
     }
     if args.change:
         log_row["notes"] = (str(log_row["notes"]) + " | change: " + args.change).strip(" |")
+    if cfg.get("data_limit"):
+        dl = cfg["data_limit"]
+        log_row["notes"] = (
+            str(log_row["notes"]) + f" | data_limit: train<={dl.get('max_per_class_train')}/class, "
+            f"val<={dl.get('max_per_class_val')}/class"
+        ).strip(" |")
 
     status = "ok"
     try:
