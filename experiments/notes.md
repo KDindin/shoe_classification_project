@@ -272,3 +272,45 @@ reproducible from the saved prediction files alone.
   one shoe; paired bootstrap resamples photos).
 - `docs/decisions.md` Pending list updated (gallery done; E07-E12, demo test,
   weights release, report and slides still pending).
+
+## Experiment 2 - runs E07-E12 and evaluation (2026-12-20, Kaggle Tesla T4)
+
+Notebook `notebooks/03_experiment2_new_source.ipynb` (fresh clone at commit
+`d348195`, the v2 data present; script `05_add_new_source.py` re-run in the
+notebook: same 586 kept, 10,152 / 2,540). Training data v2, configs
+`scratch_cnn.yaml` / `resnet18.yaml` unchanged, `--dataset-config
+configs/dataset_v2.yaml`, no size-limit flags. `src.evaluate` (validation =
+`data/val_v2.csv`, 2,540 rows -> T, tau) then `src.plots` for E07-E12.
+Artifacts: `experiments/E07..E12` (config, env, history, metrics_val,
+val_predictions - as E01-E06; no .pt), `results/E07..E12/summary.json`,
+`predictions/{validation,phone_test}/E07..E12`, `reports/figures/E07_*..E12_*`
+(48 PNGs). `experiment_log.csv` is the file from the experiment-2 output
+folder (`experiment2_full_run_outputs/experiment_log.csv`, written by
+`src/train.py` during the Kaggle run): rows E10-E12 and E07-E09 were appended
+by `src/train.py` in the run order; the T01/T02/E01-E06 rows in it are
+identical to the committed experiment-1 log.
+
+| Exp | Model | Seed | epochs run | best ep | val F1 | phone F1 | drop | T | tau | phone cov | phone sel acc |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| E07 | scratch_cnn | 42 | 21 (early stop) | 14 | 0.5708 | 0.0929 | +0.4779 | 1.0918 | 0.9351 | 0.0000 | 0.0000 |
+| E08 | scratch_cnn | 123 | 19 (early stop) | 12 | 0.5478 | 0.0938 | +0.4540 | 1.0577 | 0.9285 | 0.0000 | 0.0000 |
+| E09 | scratch_cnn | 2026 | 29 (early stop) | 22 | 0.6006 | 0.1185 | +0.4821 | 1.0608 | 0.8942 | 0.0000 | 0.0000 |
+| E10 | resnet18 | 42 | 25 (5+20, early stop) | 18 | 0.9124 | 0.4276 | +0.4848 | 1.9206 | 0.6803 | 0.4163 | 0.6322 |
+| E11 | resnet18 | 123 | 25 (5+20, early stop) | 23 | 0.9073 | 0.4301 | +0.4772 | 2.0061 | 0.6961 | 0.4115 | 0.5698 |
+| E12 | resnet18 | 2026 | 23 (5+20, early stop) | 16 | 0.9063 | 0.3237 | +0.5826 | 1.8760 | 0.6500 | 0.6220 | 0.5538 |
+
+Means (SD): scratch val 0.5731 (0.0265) phone 0.1017 (0.0145) drop +0.4713
+(0.0152); resnet val 0.9087 (0.0033) phone 0.3938 (0.0607) drop +0.5149
+(0.0588). Paired bootstrap (phone, ResNet - scratch, same seed, 5,000 iters):
+seed 42 +0.3347 [0.2610, 0.4028]; 123 +0.3362 [0.2549, 0.4105]; 2026 +0.2052
+[0.1297, 0.2818]. Domain drop CI: E07 [0.4362, 0.5182], E08 [0.4144, 0.4935],
+E09 [0.4372, 0.5263], E10 [0.4233, 0.5529], E11 [0.4097, 0.5537],
+E12 [0.5169, 0.6584]. Re-computed from predictions_T1.csv - equals summary.json.
+
+- boot phone F1 0.00 -> 0.53 / 0.55 / 0.64 (resnet); predictions boot 46 / 73 /
+  110 (was 0); hop. sandal phone F1 0.00 -> 0.07 / 0.19 / 0.13.
+- scratch CNN unchanged: never predicts boot/sandal on phone photos, coverage 0.
+- validation is a different set than experiment 1 (2,540 rows: src2 part of
+  boot/sandal reduced 430->59, src3 59 added) - val macro-F1 not directly comparable.
+- resnet T 1.88-2.01, phone ECE after 0.18-0.30 (mean 0.22; exp1 0.37).
+- No failures: all six runs status ok.

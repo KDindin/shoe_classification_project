@@ -3,8 +3,8 @@
 **Course:** DSSC5113 Final Project — Option A: *Can you trust your model outside the lab?*
 
 **Status:** In progress.
-- **Done:** test set collected, labeled and frozen (`labeled_test_set/`, 209 images, tag `test-set-v1`); public training data audited, reviewed and split (**21,518 images: 17,214 train / 4,304 validation**, seed 5113, `data/`); training/evaluation code (`src/`, `configs/`, `demo.py`); code-test runs T01–T02 and training runs E01–E06 on the ~10,000-image subset (`experiments/`, `notebooks/02_step3_training.ipynb`); final phone-test evaluation once (`results/`, `predictions/`, `reports/figures/`) — §11; failure-analysis gallery (`reports/failure_gallery.csv`, `reports/figures/failure_gallery.png`) — §11.6; experiment 2 data (new `boot` / `sandal` source, v2 split `data/*_v2.csv`) — §11.5.
-- **Pending:** experiment-2 runs E07–E12 and their evaluation; one-command demo test on a new image; model weight download links; report and slides.
+- **Done:** test set collected, labeled and frozen (`labeled_test_set/`, 209 images, tag `test-set-v1`); public training data audited, reviewed and split (**21,518 images: 17,214 train / 4,304 validation**, seed 5113, `data/`); training/evaluation code (`src/`, `configs/`, `demo.py`); code-test runs T01–T02 and training runs E01–E06 on the ~10,000-image subset (`experiments/`, `notebooks/02_step3_training.ipynb`); final phone-test evaluation once (`results/`, `predictions/`, `reports/figures/`) — §11; failure-analysis gallery (`reports/failure_gallery.csv`, `reports/figures/failure_gallery.png`) — §11.6; experiment 2 data (new `boot` / `sandal` source, v2 split `data/*_v2.csv`), training runs E07–E12 and their evaluation (`experiments/`, `results/`, `predictions/`, `notebooks/03_experiment2_new_source.ipynb`) - §11.5 (exploratory phone-test numbers).
+- **Pending:** one-command demo test on a new image; model weight download links; report and slides.
 
 ---
 
@@ -426,7 +426,7 @@ Results that did not work as hoped, with the reason (required by the brief; also
 6. **Training bug found (T01):** the first GPU run failed with a tensor-device mismatch (`Input type (torch.cuda.FloatTensor) and weight type (torch.FloatTensor) should be the same`) because the model was not moved to the device; fixed (commit `5c88f9b`), the failed row is kept in the experiment log.
 7. **Not done because they were judged low value:** upscaling the 136 × 102 `src2` images and synthetic background replacement on `src2` (decision D41) — resizing adds no new detail and repainting the background keeps the low-detail object. Recorded as a rejected alternative.
 
-### 11.5 Experiment 2 — second source for `boot` and `sandal` (in progress)
+### 11.5 Experiment 2 — second source for `boot` and `sandal` (done)
 
 Experiment 1 (E01–E06, §11.1–11.4) and its files stay unchanged. Experiment 2 is a separate change made after the experiment-1 phone-test evaluation: one factor at a time, everything else as in experiment 1.
 
@@ -454,9 +454,65 @@ Experiment 1 (E01–E06, §11.1–11.4) and its files stay unchanged. Experiment
 
 `src.train` records the dataset config path in `experiments/<id>/config.json`; `src.evaluate` reads it from there, so validation metrics, temperature scaling and the selective threshold of E07–E12 use `data/val_v2.csv`.
 
-**Reporting rules.** Experiment-2 phone-test numbers are **exploratory**: the phone test has already been evaluated once for experiment 1, so it is no longer a strictly unseen test. The experiment-1 numbers stay the main reported results; experiment 2 is reported separately (results pending).
+**Reporting rules.** Experiment-2 phone-test numbers are **exploratory**: the phone test has already been evaluated once for experiment 1, so it is no longer a strictly unseen test. The experiment-1 numbers stay the main reported results; experiment 2 is reported separately.
 
-Status: script and config written and tested locally on synthetic data (done); Kaggle data build run (done — 10,152 train / 2,540 val, v2 files committed in `data/`); runs E07–E12 (pending).
+**Results** (Kaggle Tesla T4, 2026-12-20, notebook `notebooks/03_experiment2_new_source.ipynb`; artifacts `experiments/E07…E12`, `results/E07…E12`, `predictions/*/E07…E12`, `reports/figures/E07_*…E12_*`; log rows in `experiments/experiment_log.csv`):
+
+| Experiment | Model | Seed | Validation macro-F1 | Phone-test macro-F1 | Domain drop |
+|---|---|---:|---:|---:|---:|
+| E07 | Scratch CNN | 42 | 0.5708 | 0.0929 | +0.4779 |
+| E08 | Scratch CNN | 123 | 0.5478 | 0.0938 | +0.4540 |
+| E09 | Scratch CNN | 2026 | 0.6006 | 0.1185 | +0.4821 |
+| E10 | ResNet-18 | 42 | 0.9124 | 0.4276 | +0.4848 |
+| E11 | ResNet-18 | 123 | 0.9073 | 0.4301 | +0.4772 |
+| E12 | ResNet-18 | 2026 | 0.9063 | 0.3237 | +0.5826 |
+
+Mean ± SD over the three seeds: Scratch CNN validation 0.5731 ± 0.0265, phone 0.1017 ± 0.0145, drop +0.4713 ± 0.0152; ResNet-18 validation 0.9087 ± 0.0033, phone 0.3938 ± 0.0607, drop +0.5149 ± 0.0588.
+
+| Comparison (same seed, phone test) | Difference ResNet-18 − scratch CNN | 95 % paired-bootstrap CI |
+|---|---:|---|
+| seed 42 (E10 − E07) | +0.3347 | [0.2610, 0.4028] |
+| seed 123 (E11 − E08) | +0.3362 | [0.2549, 0.4105] |
+| seed 2026 (E12 − E09) | +0.2052 | [0.1297, 0.2818] |
+
+Domain-drop 95 % CI (independent resampling, 5,000 iterations, same procedure as experiment 1): E07 [0.4362, 0.5182]; E08 [0.4144, 0.4935]; E09 [0.4372, 0.5263]; E10 [0.4233, 0.5529]; E11 [0.4097, 0.5537]; E12 [0.5169, 0.6584]. Re-computed from `predictions_T1.csv` with `src.utils` (same numbers as `results/E0x/summary.json`).
+
+| Experiment | Model | Seed | T | Val ECE before→after | Phone ECE before→after | τ | Phone coverage | Phone selective accuracy |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| E07 | Scratch CNN | 42 | 1.0918 | 0.0369 → 0.0546 | 0.2376 → 0.2239 | 0.9351 | 0.0000 | 0.0000 |
+| E08 | Scratch CNN | 123 | 1.0577 | 0.0441 → 0.0589 | 0.2103 → 0.2033 | 0.9285 | 0.0000 | 0.0000 |
+| E09 | Scratch CNN | 2026 | 1.0608 | 0.0212 → 0.0305 | 0.2269 → 0.2209 | 0.8942 | 0.0000 | 0.0000 |
+| E10 | ResNet-18 | 42 | 1.9206 | 0.0509 → 0.0163 | 0.3506 → 0.1926 | 0.6803 | 0.4163 | 0.6322 |
+| E11 | ResNet-18 | 123 | 2.0061 | 0.0571 → 0.0237 | 0.3491 → 0.1799 | 0.6961 | 0.4115 | 0.5698 |
+| E12 | ResNet-18 | 2026 | 1.8760 | 0.0537 → 0.0186 | 0.4270 → 0.3022 | 0.6500 | 0.6220 | 0.5538 |
+
+Mean ± SD: Scratch CNN T 1.0701 ± 0.0189, phone ECE 0.2250 ± 0.0138 → 0.2160 ± 0.0111, phone coverage 0; ResNet-18 T 1.9342 ± 0.0661, phone ECE 0.3756 ± 0.0445 → 0.2249 ± 0.0672, phone coverage 0.4833 ± 0.1202, phone selective accuracy 0.5853 ± 0.0414.
+
+**Phone per-class F1, mean ± SD over seeds** (experiment 2):
+
+| Class | Scratch CNN (E07–E09) | ResNet-18 (E10–E12) | experiment 1 ResNet-18 (E04–E06), per-seed range |
+|---|---:|---:|---|
+| `ballet_flat` | 0.19 ± 0.02 | 0.31 ± 0.15 | 0.21–0.26 |
+| `boat_shoe` | 0.07 ± 0.03 | 0.40 ± 0.10 | 0.29–0.43 |
+| `boot` | 0.00 | **0.58 ± 0.06** | 0.00 |
+| `brogue` | 0.06 ± 0.11 | 0.52 ± 0.14 | 0.61–0.65 |
+| `clog` | 0.11 ± 0.04 | 0.45 ± 0.09 | 0.42–0.47 |
+| `sandal` | 0.00 | **0.13 ± 0.06** | 0.00 |
+| `sneaker` | 0.28 ± 0.01 | 0.36 ± 0.09 | 0.37–0.42 |
+
+**Observations**
+
+- **`boot` becomes learnable on phone photos for ResNet-18:** phone F1 0.00 → 0.53 / 0.55 / 0.64 (recall 0.45 / 0.59 / 0.88; 29 / 38 / 56 of the 64 phone boots found). The model now predicts `boot` on phone photos (46 / 73 / 110 predictions in E10 / E11 / E12), where experiment 1 predicted it on none. The other five classes change little or not at all (the training rows are the same).
+- **`sandal` only improves partly**: phone F1 0.00 → 0.07 / 0.19 / 0.13 (1 / 3 / 4 of the 10 phone sandals correct). There are only 10 sandal phone photos (macro-F1 gives this class the same weight as boot), and only 293 sandal images in the new source. The sandal recall per seed is 0.10 / 0.30 / 0.40 with precision 0.05 / 0.14 / 0.08 (many non-sandals are now predicted as `sandal`).
+- **Validation is no easier than before for `boot` / `sandal`** (validation F1 0.92–0.96): validation for these classes is now half `src3` photos and half `src2` thumbnails (59 + 59 per class). The gain appears on the phone photos, not on validation — the validation metric of experiment 2 is a different, harder validation set than experiment 1's (2540 vs 2961 rows; overall ResNet val 0.9087 vs 0.9118, scratch 0.5731 vs 0.6667 — the drop for the scratch CNN is because the validation `src2` part was reduced from 430 to 59 rows).
+- **Scratch CNN does not benefit:** phone macro-F1 0.10 vs 0.08 in experiment 1; it still never predicts `boot` or `sandal` on any phone photo. All 6 runs with the new data: scratch phone F1 0.09–0.12 (vs 0.06–0.09 in experiment 1).
+- **ResNet-18 phone macro-F1 0.394 ± 0.061 vs 0.297 ± 0.009 in experiment 1** (exploratory comparison; test set already seen). Seed 2026 is lower than the other two (0.324), its binomial variance is driven by the boot precision/recall trade-off (recall 0.88, precision 0.51).
+- **Calibration:** phone ECE after temperature scaling drops to 0.22 mean for ResNet-18 (0.37 in experiment 1) — a side effect of more classes being right, not a separate change. For the scratch CNN the temperature is again ≈ 1 (1.07), the validation ECE after scaling is slightly worse than before (0.048 vs 0.034 — the fitted temperature softens an already-calibrated validation set), and the phone ECE stays ≈ 0.22.
+- **Selective prediction:** with the new data, ResNet-18's validation-selected τ (0.65–0.70) gives 41–62 % phone coverage and 57–63 % selective accuracy (higher than its ≈ 45 % phone accuracy). The scratch CNN still accepts nothing on phone photos (τ 0.89–0.94, validation coverage ≤ 0.11).
+- Training: ResNet-18 ran 25 / 25 / 23 epochs (best 18 / 23 / 16; early stopping in all seeds), scratch CNN ran 21 / 19 / 29 epochs (best 14 / 12 / 22; early stopping in all seeds — 30 epochs is rarely reached).
+- **The experiment-1 conclusion stands:** the main result (E01–E06) is still the first, non-exploratory evaluation of the frozen phone test. Experiment 2 is a follow-up that was decided after that evaluation; it shows that the `boot` / `sandal` failure was chiefly a training-data problem, and that even with more data ResNet-18 reaches only ≈ 0.39 phone macro-F1 with ≈ 0.51 domain drop.
+
+Status: data (§11.5 above), runs E07–E12 and evaluation done; experiment-2 artifacts committed (no weights).
 
 ### 11.6 Failure analysis (experiment 1, phone test)
 
@@ -475,7 +531,7 @@ All 135 phone-test errors of E04 by cause (82 of them were **accepted** by the s
 
 Observations:
 
-- The largest group is the two classes that experiment 1 could only learn from the tiny `src2` thumbnails (`boot`, `sandal`): **every** phone photo of these two classes is an error (74 / 74), and 48 of them are accepted with confidence ≥ 0.605 (median 0.77) — the model is confidently wrong. This is the failure that experiment 2 targets (§11.5).
+- The largest group is the two classes that experiment 1 could only learn from the tiny `src2` thumbnails (`boot`, `sandal`): **every** phone photo of these two classes is an error (74 / 74), and 48 of them are accepted with confidence ≥ 0.605 (median 0.77) - the model is confidently wrong. This is the failure that experiment 2 targets (§11.5). After experiment 2 `boot` is partly learned on phone photos (ResNet-18 phone F1 0.58 ± 0.06 for `boot`, 0.13 ± 0.06 for `sandal`; §11.5), so this failure is reduced but not removed.
 - The second group is class confusion between look-alike classes; again most are accepted with high confidence (e.g. P176 `boat_shoe` → `sneaker`, conf 0.99; P105 `ballet_flat` → `sneaker`, conf 0.97).
 - The remaining visual causes are rare in this run: 5 errors in cluttered scenes, 2 partial / unusual-angle views, 1 small-in-frame shot, 3 without a single clear cause. No error is attributed to lighting or blur alone.
 - The gallery figure shows up to six errors per group, taken from the saved predictions; within each group the highest-confidence errors come first (sorted by confidence, not hand-picked).
@@ -594,7 +650,7 @@ python -m src.compare
 python -m src.plots --experiments E01 E02 E03 E04 E05 E06
 ```
 
-### 14.3b Experiment 2 — data build (done) and runs (pending)
+### 14.3b Experiment 2 - data build and runs (done)
 
 Kaggle notebook (same account), **three datasets added via + Add Input**: the two experiment-1 datasets and `noobyogi0100/shoe-dataset`. Clone the repository fresh into the notebook (`/kaggle/working/shoe_classification_project`).
 

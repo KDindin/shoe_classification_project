@@ -1,0 +1,61 @@
+{
+  "experiment_id": "E07",
+  "seed": 42,
+  "config_path": "/kaggle/working/shoe_classification_project/configs/scratch_cnn.yaml",
+  "dataset_config_path": "/kaggle/working/shoe_classification_project/configs/dataset_v2.yaml",
+  "config": {
+    "model": "scratch_cnn",
+    "model_id": "scratch_cnn_v1",
+    "channels": [
+      32,
+      64,
+      128,
+      256
+    ],
+    "conv_kernel": 3,
+    "padding": 1,
+    "batchnorm": true,
+    "activation": "relu",
+    "pool": "maxpool2x2",
+    "dropout": 0.4,
+    "num_classes": 7,
+    "seed": 42,
+    "epochs": 30,
+    "batch_size": 32,
+    "optimizer": "adamw",
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "scheduler": "none",
+    "loss": "cross_entropy",
+    "label_smoothing": 0.0,
+    "early_stopping": {
+      "monitor": "val_macro_f1",
+      "patience": 7,
+      "min_delta": 0.0005
+    },
+    "deterministic": true,
+    "num_workers": 4,
+    "pin_memory": true,
+    "experiment_id": "E07",
+    "notes": "Scratch CNN baseline, seed 42"
+  },
+  "change": "exp2: v2 data, boot/sandal new source src3 (balanced old+new)",
+  "env": {
+    "timestamp": "2026-12-20 18:56:25",
+    "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "hostname": "a95575b2183a",
+    "torch": "2.11.0+cu130",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "cudnn_version": 92700,
+    "gpu": "Tesla T4",
+    "gpu_memory_gb": 14.56,
+    "deterministic_mode": "torch.use_deterministic_algorithms(warn_only=True); cudnn.deterministic=True",
+    "torchvision": "0.26.0+cu130",
+    "numpy": "2.1.3",
+    "pillow": "13.0.0",
+    "scikit_learn": "1.6.1"
+  }
+}

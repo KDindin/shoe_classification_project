@@ -57,8 +57,10 @@ the defence slides ("why did you do X?").
 | D39 | 2026-12-20 | `src.train` gets `--dataset-config` (default `configs/dataset.yaml`) and records the path in `experiments/<id>/config.json`; `src.evaluate` reads it from there | v2 runs use `data/val_v2.csv` for validation metrics, temperature and threshold without changing the experiment-1 default | `src/train.py`, `src/evaluate.py` |
 | D40 | 2026-12-20 | Experiment-2 phone-test numbers are **exploratory** | the phone test has already been evaluated once (experiment 1), so it is no longer a strictly unseen test | README §11.5 |
 | D41 | 2026-12-20 | Not done: upscaling `src2` images and synthetic background replacement of `src2` images | upscaling 136×102 adds no new pixels (no new detail); background replacement keeps the low-detail object and changes the source style the model is tested against | README §11.5 |
+| D42 | 2026-12-22 | Experiment 2 is **complete**: runs E07–E12 evaluated (Kaggle Tesla T4, 2026-12-20); artifacts committed without weights (`.pt` files stay out of the repo). No further data change made - the experiment-1 numbers (E01–E06) remain the main reported results; experiment-2 phone numbers are exploratory (D40) | results in README §11.5; `experiments/E07…E12`, `results/E07…E12`, `predictions/*/E07…E12`, `notebooks/03_experiment2_new_source.ipynb` | README §11.5, `experiments/notes.md` |
 
 ## Pending
 
-- Experiment-2 runs E07–E12 and their evaluation; demo test; weights release; report and slides.
+- Demo test; weights release; report and slides.
+- Experiment 3 (augmentation on the new source) — not decided; an open option, to be decided based on the experiment-2 results.
 - Near-duplicate (perceptual) check on the training data — optional, not done (only exact SHA-256 dedup was done).
