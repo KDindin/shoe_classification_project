@@ -174,3 +174,76 @@ See `docs/data_pipeline.md` ("Reproducing everything"). In short:
 4. Run `scripts/04_build_trainval_split.py` → outputs under `/kaggle/working/split/`.
 5. Download `train.csv`, `val.csv`, `split_summary.json`, `cleaning_report.csv`
    into the repo `data/` folder and commit them.
+
+## 7. Experiment 2 — v2 split (new `boot` / `sandal` source)
+
+Experiment 2 (decision D35–D41) adds the third source `src3_noobyogi_shoe`
+(`noobyogi0100/shoe-dataset`, CC0; source details in `docs/data_sources.md` §8.1)
+for the two classes that experiment 1 could only learn from the tiny `src2`
+thumbnails. The experiment-1 files (`data/train.csv`, `data/val.csv`,
+`data/split_summary.json`, `data/cleaning_report.csv`) are **not modified**; the
+v2 split is written to new files. `data/label_overrides.csv` (the 559 manual
+excludes) is **not** applied to the new source — it was built for the
+experiment-1 review pack only.
+
+Script: `scripts/05_add_new_source.py` (Kaggle notebook, three datasets added
+via **+ Add Input**; `python scripts/05_add_new_source.py <repo>`). Outputs
+under `/kaggle/working/split_v2/`, copied to `data/`:
+`new_source.csv`, `train_v2.csv`, `val_v2.csv`, `split_summary_v2.json`,
+`cleaning_report_v2.csv`.
+
+### 7.1 Rules applied (in order)
+
+| # | Rule | Effect |
+|---:|---|---:|
+| 1 | Use only `boots` → `boot` and `sandals` → `sandal` from the new dataset | 598 images found (before cleaning; 293 kept per class) |
+| 2 | PIL verify; unreadable files dropped | 0 |
+| 3 | Exact duplicates inside the new source (SHA-256, same class, lowest `rel` kept) | −12 → 586 (293 + 293) |
+| 4 | Same bytes with different labels across the two classes: whole group dropped | 0 |
+| 5 | Same SHA-256 or same `rel` as a v1 row | 0 |
+| 6 | Phone-test hash present in the new rows | 0 |
+| 7 | New images split 80/20 per class, seed 5113 | 234 train / 59 val per class |
+| 8 | `boot` and `sandal`: old `src2` rows of the same class sampled (seed 5113 + class index) to the same count — old : new = 1 : 1 in train and in val | 234 `src2` + 234 `src3` train; 59 + 59 val |
+| 9 | Other 5 classes copied from v1 unchanged | same rows, same order |
+
+Delete-only; no relabelling; no phone-test image enters the split. The
+`src2` sample for validation is drawn from the v1 validation rows (a subset of
+them), the `src2` sample for training from the v1 training rows; the `src2`
+counts in v2 (234 / 59) equal the `src3` counts in the same split.
+
+### 7.2 v2 counts (`split_summary_v2.json` / `cleaning_report_v2.csv`)
+
+| Project class | v1 train | v1 val | v2 train | v2 val | of which `src3` (train / val) | of which `src2` (train / val) |
+|---|---:|---:|---:|---:|---:|---:|
+| `ballet_flat` | 1,912 | 478 | 1,912 | 478 | — | — |
+| `boat_shoe` | 1,732 | 433 | 1,732 | 433 | — | — |
+| `boot` | 3,998 | 1,000 | 468 | 118 | 234 / 59 | 234 / 59 |
+| `brogue` | 1,524 | 381 | 1,524 | 381 | — | — |
+| `clog` | 1,976 | 494 | 1,976 | 494 | — | — |
+| `sandal` | 4,000 | 1,000 | 468 | 118 | 234 / 59 | 234 / 59 |
+| `sneaker` | 2,072 | 518 | 2,072 | 518 | — | — |
+| **Total** | **17,214** | **4,304** | **10,152** | **2,540** | 468 / 118 | 468 / 118 |
+
+- v2 = 12,692 rows (a subset of the v1 pool plus the 586 new rows).
+- Checks on the downloaded files (all pass): 12,692 unique `rel` and hashes;
+  no hash or `rel` in both splits; no phone-test hash; the 5 unchanged classes
+  identical to v1; the `src2` rows are a subset of the v1 `src2` rows (train
+  from v1 train, val from v1 val); all 586 `new_source.csv` rows appear in v2
+  exactly once; `cleaning_report_v2.csv` totals equal the CSV row counts.
+- `cleaning_report_v2.csv` columns: `class_name, source, v1_train, v1_val,
+  new_avail, new_train, new_val, v2_train, v2_val`; for `src3` rows
+  `v2_train` / `v2_val` equal `new_train` / `new_val`, for `src2` rows they
+  are the `src2` part only (234 / 59).
+- First run of the script wrote the class total into the `src2` rows'
+  `v2_train` / `v2_val` columns (468 / 118 instead of 234 / 59); fixed in
+  `scripts/05_add_new_source.py` and the report re-generated — the split CSVs
+  were correct. Recorded in `experiments/notes.md`.
+
+### 7.3 Reproducing the v2 split
+
+1. Kaggle notebook → **+ Add Input** the two experiment-1 datasets **and**
+   `noobyogi0100/shoe-dataset`; clone the repository to
+   `/kaggle/working/shoe_classification_project`.
+2. `python scripts/05_add_new_source.py /kaggle/working/shoe_classification_project`
+   → `/kaggle/working/split_v2/`.
+3. Copy the five files into `data/` and commit them.

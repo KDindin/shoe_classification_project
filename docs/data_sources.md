@@ -131,6 +131,56 @@ Raw datasets are not copied to GitHub. The repository contains the mapping,
 the cleaning script and the cleaning report; anyone can re-download both
 datasets from Kaggle and reproduce the split.
 
+### 8.1 Experiment 2 — third source `src3_noobyogi_shoe`
+
+Added after the experiment-1 evaluation (decision D36) for the two classes that
+experiment 1 could only learn from the tiny `src2` thumbnails. It is used only
+in experiment 2 (`data/*_v2.csv`, `configs/dataset_v2.yaml`); the experiment-1
+split files are unchanged.
+
+| ID | Kaggle dataset | Author | Classes (raw) | Licence |
+|---|---|---|---|---|
+| `src3_noobyogi_shoe` | [shoe-dataset](https://www.kaggle.com/datasets/noobyogi0100/shoe-dataset) | noobyogi0100 | 6: boots, sandals, flip_flops, loafers, sneakers, soccer_shoes | CC0 |
+
+- Access: 2026-12-20, Kaggle notebook, dataset added via **+ Add Input**; mounted
+  at `/kaggle/input/datasets/noobyogi0100/shoe-dataset/`.
+- Layout: `shoeTypeClassifierDataset/training/<class>/image*.jpg` and
+  `shoeTypeClassifierDataset/validation/<class>/image*.jpg` — the dataset ships
+  its own training/validation folders. Both are scanned; the dataset's own
+  split is **not** used (a new 80/20 split is drawn, seed 5113, §7 of
+  `docs/data_cleaning.md`). The class folders exist under both folders, so the
+  scan reports each class folder twice.
+- Only two classes are used: `boots` → `boot`, `sandals` → `sandal`.
+  `flip_flops`, `loafers`, `sneakers`, `soccer_shoes` are ignored (decision
+  D36: no extra classes).
+- Licence: CC0; raw data are not committed (same rule as `src1` / `src2`).
+- Citation: noobyogi0100 (2026-.). *shoe-dataset*. Kaggle.
+  https://www.kaggle.com/datasets/noobyogi0100/shoe-dataset (accessed 2026-12-20).
+
+Counts of the two used classes (script `scripts/05_add_new_source.py`,
+`data/split_summary_v2.json`, `data/new_source.csv`):
+
+| Step | Total |
+|---|---:|
+| Images found in the dataset folders | 598 |
+| Broken / unreadable | 0 |
+| Exact duplicates inside the new source (same class, lowest `rel` kept) | −12 |
+| Cross-class conflicts (same bytes, different label) | 0 |
+| Duplicate of a v1 SHA-256 / `rel` | 0 |
+| Overlap with phone-test hashes | 0 |
+| **Kept** (`data/new_source.csv`, 586 rows) | **586** (293 `boot` + 293 `sandal`) |
+| → train (80 %, seed 5113) | 468 (234 + 234) |
+| → val (20 %, seed 5113) | 118 (59 + 59) |
+
+The script prints the found count as a total only; the per-class count before
+cleaning is not recorded (the kept count is 293 per class).
+
+Image properties of the kept rows (`data/new_source.csv`, width × height):
+213–4,100 px wide × 225–4,200 px high, median 870 × 1,000, median aspect ratio
+0.97 (roughly square); file types `.jpg` 202, `.jpeg` 378, `.png` 6; folders
+`training/` 494, `validation/` 92. In contrast, `src2` is 136 × 102 px
+(4:3) and the phone photos are 4,000 × 1,848 px (2.16:1).
+
 ## 9. Citation / access record
 
 - utkarshsaxenadn (2023–…). *Shoes Classification Dataset \| 13k Images*.

@@ -33,9 +33,9 @@
 |---|---|
 | [`docs/data_pipeline.md`](docs/data_pipeline.md) | **Step-by-step record** of the public-data work: every script, input, output and printed number, in run order |
 | [`docs/training_pipeline.md`](docs/training_pipeline.md) | Training / evaluation / comparison code: files, preprocessing, models, settings, outputs, verification performed |
-| [`docs/data_sources.md`](docs/data_sources.md) | The two Kaggle datasets: URLs, authors, licences, classes, audit counts, citations |
-| [`docs/data_cleaning.md`](docs/data_cleaning.md) | Cleaning rules, duplicates, label-noise handling, override workflow, final split counts |
-| [`docs/decisions.md`](docs/decisions.md) | Dated decision log (D01–D32): what was chosen and why |
+| [`docs/data_sources.md`](docs/data_sources.md) | The Kaggle datasets: URLs, authors, licences, classes, audit counts, citations (experiment 1: `src1`, `src2`; §8.1: `src3` of experiment 2) |
+| [`docs/data_cleaning.md`](docs/data_cleaning.md) | Cleaning rules, duplicates, label-noise handling, override workflow, final split counts; §7: experiment-2 v2 split (new `boot` / `sandal` source) |
+| [`docs/decisions.md`](docs/decisions.md) | Dated decision log (D01–D41): what was chosen and why |
 | [`docs/labeling_guidelines.md`](docs/labeling_guidelines.md) | Labeling rules used for the phone test set |
 | [`docs/test_set_freeze.md`](docs/test_set_freeze.md) | Test-set freeze record (commit, tag, integrity check) |
 | [`scripts/README.md`](scripts/README.md) | The pipeline scripts in run order |
