@@ -189,7 +189,30 @@ sandal. The split CSVs were correct (468 = 234 + 234). Fixed in
 `scripts/05_add_new_source.py` (`v2_train` = `len(old_tr)`, `v2_val` =
 `len(old_va)`, synthetic test passes). `split_summary_v2.json` was unaffected.
 
-State: script fix done; v2 data files (`data/new_source.csv`,
-`data/train_v2.csv`, `data/val_v2.csv`, `data/split_summary_v2.json`,
-`data/cleaning_report_v2.csv`) to be added once downloaded from the re-run
-of the fixed script (next commit). Runs E07–E12 pending.
+### Experiment 2 — v2 data files added (2026-12-20)
+
+Re-run of `scripts/05_add_new_source.py` with the fix: new dataset root
+`/kaggle/input/datasets/noobyogi0100/shoe-dataset` and rel paths under both
+`.../shoeTypeClassifierDataset/training/` (494 rows) and `.../validation/`
+(92 rows) — the dataset's own folders were both scanned and its own split is
+not used. New images: 213–4100 px wide, 225–4200 px high (median 870 × 1000),
+mixed `.jpg` / `.jpeg` / `.png`; 586 kept (293 boots + 293 sandals).
+
+Checks on the downloaded files (all pass):
+- `train_v2.csv` 10,152 rows, `val_v2.csv` 2,540 rows; 12,692 unique rel /
+  hashes; no hash or rel in both splits; no phone-test hash.
+- boot 468 train (234 `src2` + 234 `src3`) / 118 val (59 + 59); sandal the
+  same; the other 5 classes identical to `data/train.csv` / `data/val.csv`
+  (same rows, same order).
+- `src2` rows kept are a deterministic subset of the v1 `src2` rows (train
+  from v1 train, val from v1 val); all 586 `new_source.csv` rows are in v2
+  exactly once (468 train + 118 val); v2 = v1 rows (12,106) + new rows (586).
+- `cleaning_report_v2.csv` now shows `src2` boot/sandal rows as 234 / 59
+  (the fix), and its totals 10,152 / 2,540 equal `split_summary_v2.json`
+  and the CSV row counts.
+- `configs/dataset_v2.yaml` loads with `src.dataset.dataset_cfg` and
+  `load_split_csv`: 10,152 / 2,540 rows, 7 classes.
+
+Files committed to `data/`: `new_source.csv`, `train_v2.csv`, `val_v2.csv`,
+`split_summary_v2.json`, `cleaning_report_v2.csv` (v1 files untouched).
+Runs E07–E12 pending.

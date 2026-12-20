@@ -433,7 +433,7 @@ Experiment 1 (E01–E06, §11.1–11.4) and its files stay unchanged. Experiment
 
 **Reporting rules.** Experiment-2 phone-test numbers are **exploratory**: the phone test has already been evaluated once for experiment 1, so it is no longer a strictly unseen test. The experiment-1 numbers stay the main reported results; experiment 2 is reported separately (results pending).
 
-Status: script and config written and tested locally on synthetic data (done); Kaggle data build run once (done — 10,152 train / 2,540 val; v2 files to be added to `data/`); runs E07–E12 (pending).
+Status: script and config written and tested locally on synthetic data (done); Kaggle data build run (done — 10,152 train / 2,540 val, v2 files committed in `data/`); runs E07–E12 (pending).
 
 ## 12. Repository layout
 
@@ -457,8 +457,11 @@ shoe_classification_project/
 │   ├── val.csv               # same columns                                         (4,304 rows)
 │   ├── split_summary.json    # seed 5113, counts, rules
 │   ├── cleaning_report.csv   # per class×source: before, after_dedup, train, val, dropped_dup
-│   └── … experiment 2 (pending, from scripts/05_add_new_source.py):
-│       new_source.csv, train_v2.csv, val_v2.csv, split_summary_v2.json, cleaning_report_v2.csv
+│   ├── new_source.csv        # exp. 2 new source rows: rel,source,source_class,project_class,sha256,width,height (586 rows)
+│   ├── train_v2.csv          # exp. 2 split: rel,source,source_class,project_class,sha256 (10,152 rows)
+│   ├── val_v2.csv            # same columns (2,540 rows)
+│   ├── split_summary_v2.json # seed 5113, counts, rules (exp. 2)
+│   └── cleaning_report_v2.csv # exp. 2 per class×source: v1, new available, new train/val, v2 train/val
 ├── docs/
 │   ├── data_pipeline.md      # step-by-step record of the public-data work (run order)
 │   ├── training_pipeline.md  # training / evaluation / comparison code and settings
@@ -544,7 +547,7 @@ python -m src.compare
 python -m src.plots --experiments E01 E02 E03 E04 E05 E06
 ```
 
-### 14.3b Experiment 2 — data build and runs (pending)
+### 14.3b Experiment 2 — data build (done) and runs (pending)
 
 Kaggle notebook (same account), **three datasets added via + Add Input**: the two experiment-1 datasets and `noobyogi0100/shoe-dataset`. Clone the repository fresh into the notebook (`/kaggle/working/shoe_classification_project`).
 

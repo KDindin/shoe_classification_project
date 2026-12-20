@@ -1,0 +1,99 @@
+{
+  "experiment": "exp2_new_boot_sandal_source",
+  "seed": 5113,
+  "val_fraction": 0.2,
+  "new_source": "src3_noobyogi_shoe",
+  "new_dataset": "noobyogi0100/shoe-dataset (CC0)",
+  "new_class_map": {
+    "boots": "boot",
+    "sandals": "sandal"
+  },
+  "new_ignored_classes": [
+    "flip_flops",
+    "loafers",
+    "sneakers",
+    "soccer_shoes"
+  ],
+  "new_images_found": 598,
+  "new_images_kept": 586,
+  "new_images_train": 468,
+  "new_images_val": 118,
+  "new_dropped_dup_in_new": 12,
+  "new_dropped_cross_class_conflict": 0,
+  "new_dropped_dup_of_old_hash": 0,
+  "new_dropped_dup_of_old_rel": 0,
+  "new_dropped_phone_overlap": 0,
+  "new_broken_images": 0,
+  "v1_total": 21518,
+  "v2_total": 12692,
+  "v2_train_total": 10152,
+  "v2_val_total": 2540,
+  "per_class": {
+    "ballet_flat": {
+      "train": 1912,
+      "val": 478,
+      "train_new_source": 0,
+      "val_new_source": 0,
+      "train_src2": 0,
+      "val_src2": 0
+    },
+    "boat_shoe": {
+      "train": 1732,
+      "val": 433,
+      "train_new_source": 0,
+      "val_new_source": 0,
+      "train_src2": 0,
+      "val_src2": 0
+    },
+    "boot": {
+      "train": 468,
+      "val": 118,
+      "train_new_source": 234,
+      "val_new_source": 59,
+      "train_src2": 234,
+      "val_src2": 59
+    },
+    "brogue": {
+      "train": 1524,
+      "val": 381,
+      "train_new_source": 0,
+      "val_new_source": 0,
+      "train_src2": 0,
+      "val_src2": 0
+    },
+    "clog": {
+      "train": 1976,
+      "val": 494,
+      "train_new_source": 0,
+      "val_new_source": 0,
+      "train_src2": 0,
+      "val_src2": 0
+    },
+    "sandal": {
+      "train": 468,
+      "val": 118,
+      "train_new_source": 234,
+      "val_new_source": 59,
+      "train_src2": 234,
+      "val_src2": 59
+    },
+    "sneaker": {
+      "train": 2072,
+      "val": 518,
+      "train_new_source": 0,
+      "val_new_source": 0,
+      "train_src2": 0,
+      "val_src2": 0
+    }
+  },
+  "rules": [
+    "new dataset only used for boots->boot and sandals->sandal (other 4 classes ignored)",
+    "exact duplicates by SHA-256 dropped (inside new source and against v1 hashes)",
+    "same-bytes-different-label groups dropped",
+    "phone-test hashes excluded from the new rows",
+    "new images split 80/20 train/val per class, seed 5113",
+    "boot and sandal: old src2 images sampled to the same count as the new images (old:new = 1:1) in train and val; seed 5113",
+    "other 5 classes: identical to v1",
+    "v1 files data/train.csv, data/val.csv unchanged"
+  ]
+}

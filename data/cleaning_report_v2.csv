@@ -1,0 +1,10 @@
+class_name,source,v1_train,v1_val,new_avail,new_train,new_val,v2_train,v2_val
+ballet_flat,src1_shoes13k,1912,478,0,0,0,1912,478
+boat_shoe,src1_shoes13k,1732,433,0,0,0,1732,433
+boot,src2_shoe_sandal_boot,3998,1000,293,234,59,234,59
+boot,src3_noobyogi_shoe,0,0,293,234,59,234,59
+brogue,src1_shoes13k,1524,381,0,0,0,1524,381
+clog,src1_shoes13k,1976,494,0,0,0,1976,494
+sandal,src2_shoe_sandal_boot,4000,1000,293,234,59,234,59
+sandal,src3_noobyogi_shoe,0,0,293,234,59,234,59
+sneaker,src1_shoes13k,2072,518,0,0,0,2072,518
