@@ -256,7 +256,7 @@ for cls in CLASSES:
                        "v1_val": len(old_by_cls_split[cls]["val"]),
                        "new_avail": new_counts.get(cls, 0),
                        "new_train": len(tr_new), "new_val": len(va_new),
-                       "v2_train": len(old_tr) + len(tr_new), "v2_val": len(old_va) + len(va_new)})
+                       "v2_train": len(old_tr), "v2_val": len(old_va)})
         report.append({"class_name": cls, "source": NEW_SOURCE,
                        "v1_train": 0, "v1_val": 0, "new_avail": new_counts.get(cls, 0),
                        "new_train": len(tr_new), "new_val": len(va_new),

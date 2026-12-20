@@ -155,3 +155,41 @@ results are not modified.
   dataset attached, add the v2 data files, train E07–E09 (scratch CNN) and
   E10–E12 (ResNet-18), seeds 42/123/2026, `--dataset-config configs/dataset_v2.yaml`,
   then evaluate once — experimental phone-test numbers (exploratory).
+
+### Experiment 2 — data build on Kaggle (2026-12-20, run 1)
+
+`python scripts/05_add_new_source.py` with all three datasets attached; script
+of commit `246e76e`. Printed output: new dataset root
+`/kaggle/input/datasets/noobyogi0100/shoe-dataset`, class dirs found twice
+(`boots=2` ... — two copies of the class folders inside the dataset, both
+scanned), **598 images found (0 broken)**, 586 kept after dropping 12 exact
+duplicates inside the new source (same class); 0 cross-class conflicts, 0
+overlap with v1 hashes / rels / phone-test hashes. Per class: boot 293 kept
+(234 train / 59 val), sandal 293 (234 / 59). Balanced mix: boot and sandal =
+234 `src2` + 234 `src3` train, 59 + 59 val; other 5 classes copied from v1.
+
+| class | v1 train | v1 val | v2 train | v2 val |
+|---|---:|---:|---:|---:|
+| ballet_flat | 1,912 | 478 | 1,912 | 478 |
+| boat_shoe | 1,732 | 433 | 1,732 | 433 |
+| boot | 3,998 | 1,000 | 468 (234 src2 + 234 src3) | 118 (59 + 59) |
+| brogue | 1,524 | 381 | 1,524 | 381 |
+| clog | 1,976 | 494 | 1,976 | 494 |
+| sandal | 4,000 | 1,000 | 468 (234 src2 + 234 src3) | 118 (59 + 59) |
+| sneaker | 2,072 | 518 | 2,072 | 518 |
+| **total** | **17,214** | **4,304** | **10,152** | **2,540** |
+
+v2 = 12,692 rows (subset of the v1 pool), seed 5113. New-image val count per
+class = `round(293 * 0.2) = 59`; train = the other 234.
+
+**Bug found in the run output:** in `cleaning_report_v2.csv` the `src2` rows
+carried the class total in `v2_train` / `v2_val` (`len(old_tr) + len(tr_new)`)
+instead of the `src2` part only, so summing sources double-counted boot and
+sandal. The split CSVs were correct (468 = 234 + 234). Fixed in
+`scripts/05_add_new_source.py` (`v2_train` = `len(old_tr)`, `v2_val` =
+`len(old_va)`, synthetic test passes). `split_summary_v2.json` was unaffected.
+
+State: script fix done; v2 data files (`data/new_source.csv`,
+`data/train_v2.csv`, `data/val_v2.csv`, `data/split_summary_v2.json`,
+`data/cleaning_report_v2.csv`) to be added once downloaded from the re-run
+of the fixed script (next commit). Runs E07–E12 pending.
