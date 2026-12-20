@@ -431,7 +431,8 @@ def main(argv=None):
     if not cfg_path.is_absolute():
         cfg_path = repo_path(args.config)
     cfg = load_yaml(cfg_path)
-    # --set key=value overrides (numbers/bools parsed; for the additional experiments)
+    # --set key=value overrides (numbers/bools parsed).  Dotted keys reach
+    # nested config entries, e.g. --set stages.frozen.epochs=1 stages.finetune.epochs=1
     for kv in (args.set or []):
         k, _, v = kv.partition("=")
         try:
@@ -442,7 +443,13 @@ def main(argv=None):
             except ValueError:
                 if v.lower() in ("true", "false"):
                     v = v.lower() == "true"
-        cfg[k] = v
+        node = cfg
+        parts = k.split(".")
+        for p in parts[:-1]:
+            if not isinstance(node.get(p), dict):
+                node[p] = {}
+            node = node[p]
+        node[parts[-1]] = v
     seed = int(args.seed if args.seed is not None else cfg.get("seed", 42))
 
     # optional size-limited runs (stratified subset of the SAME split files)
@@ -457,7 +464,7 @@ def main(argv=None):
 
     env = collect_env()
     write_json(out_dir / "env.json", env)
-    write_json(out_dir / "env_" + args.experiment_id + ".json", env)
+    write_json(out_dir / f"env_{args.experiment_id}.json", env)
     write_json(out_dir / "config.json", {
         "experiment_id": args.experiment_id,
         "seed": seed,
