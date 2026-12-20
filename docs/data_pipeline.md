@@ -8,6 +8,8 @@ reproducible by running them in the order below.
 Status: **Phase 2 (public training data) complete** — 2026-12-20.
 Phase 1 (own phone test set, frozen as `test-set-v1`) is documented in
 `docs/test_set_freeze.md`, `docs/labeling_guidelines.md` and README §5.
+The executed Kaggle notebook of this phase (cells + outputs) is kept in
+`notebooks/01_step2_data_preparation.ipynb`.
 
 ---
 

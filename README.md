@@ -40,6 +40,7 @@
 | [`docs/labeling_guidelines.md`](docs/labeling_guidelines.md) | Labeling rules used for the phone test set |
 | [`docs/test_set_freeze.md`](docs/test_set_freeze.md) | Test-set freeze record (commit, tag, integrity check) |
 | [`scripts/README.md`](scripts/README.md) | The pipeline scripts in run order |
+| [`notebooks/README.md`](notebooks/README.md) | Completed Kaggle notebooks with run outputs (`01_step2_data_preparation.ipynb`) |
 
 ---
 
@@ -416,7 +417,8 @@ shoe_classification_project/
 ├── reports/                  # figures/, final_report.pdf
 ├── slides/                   # defense.pdf
 ├── models/                   # README with weight download links (weights are not committed)
-├── notebooks/                # Kaggle / Colab notebooks
+├── notebooks/                # completed Kaggle notebooks with outputs (see notebooks/README.md)
+│   └── 01_step2_data_preparation.ipynb
 └── demo.py                   # one-command inference demo
 ```
 
