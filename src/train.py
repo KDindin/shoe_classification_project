@@ -201,7 +201,7 @@ def train_one(
     # ------------------------------------------------------------------
     # Model + stages: scratch CNN = 1 stage, ResNet-18 = frozen + finetune
     # ------------------------------------------------------------------
-    model = build_model(model_name, cfg)
+    model = build_model(model_name, cfg).to(device)
     is_resnet = model_name.lower().startswith("resnet")
     if is_resnet:
         stages = cfg.get("stages") or {}

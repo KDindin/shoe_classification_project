@@ -44,6 +44,7 @@ def predict_logits(model, dataset, batch_size: int = 64, device=None, num_worker
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     device = torch.device(device)
 
+    model.to(device)
     model.eval()
     loader = DataLoader(
         dataset,
