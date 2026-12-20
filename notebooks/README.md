@@ -27,9 +27,9 @@ the code itself lives in `scripts/`, `src/`, `configs/`.
   `src.evaluate` and `src.plots` for E07–E12. It worked from a fresh clone at
   commit `d348195` (v2 data present).
 
-## Pending
+## Notes
 
-- Failure-analysis gallery notebook (if produced separately; the gallery script is `src/failure_gallery.py` and runs locally from the saved predictions).
+- No separate notebook for the failure-analysis gallery: the gallery script `src/failure_gallery.py` runs locally from the saved predictions (`reports/failure_gallery.csv`, `reports/figures/failure_gallery.png`).
 
 ## Updating the notebooks after a run
 

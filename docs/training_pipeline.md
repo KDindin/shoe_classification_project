@@ -4,8 +4,9 @@ Neutral record of the code and configuration created for training, evaluation
 and post-processing. The phone test set is only used by the final evaluation
 (`src/evaluate.py`), after all training is finished.
 
-Status: **in progress** — code written (2026-12-20), local CPU smoke test passed
-on synthetic images; GPU training runs E01–E06 pending; all result numbers `TBD`.
+Status: **done** - code written (2026-12-20), local CPU smoke test passed on
+synthetic images; GPU runs T01-T02, E01-E06 (experiment 1) and E07-E12
+(experiment 2) executed on Kaggle; results in README §11.
 
 ## 1. Files
 
@@ -147,7 +148,6 @@ Kaggle notebook after all training. Outputs: `results/` (per-run `summary.json`,
 Numbers: README §11, `experiments/notes.md`. The per-run `summary.json` contains
 per-class tables, confusion matrices, reliability bins and coverage curves.
 
-## 10. Pending
+## 10. Remaining deliverables
 
-- Failure-analysis gallery (≥ 12 phone-test errors grouped by cause).
-- `demo.py` test on a new image; publish `best.pt` weights (GitHub Release) and links.
+- Report PDF (1-2 pages) and defense slides (at most 5).

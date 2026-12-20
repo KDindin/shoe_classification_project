@@ -314,3 +314,31 @@ E12 [0.5169, 0.6584]. Re-computed from predictions_T1.csv - equals summary.json.
   boot/sandal reduced 430->59, src3 59 added) - val macro-F1 not directly comparable.
 - resnet T 1.88-2.01, phone ECE after 0.18-0.30 (mean 0.22; exp1 0.37).
 - No failures: all six runs status ok.
+
+## Deliverables progress (2026-12-21)
+
+- Weights: GitHub Release `weights-v1` created
+  (https://github.com/KDindin/shoe_classification_project/releases/tag/weights-v1)
+  with 12 assets `E01_best.pt` ... `E12_best.pt` (best checkpoints of the
+  reported runs from `experiment1_test&full_run_outputs/full_run1/experiments`
+  and `experiment2_full_run_outputs/experiments`). Links + SHA-256 in
+  `models/README.md` (decision D43). `.pt` files are not in Git.
+- Demo test (decision D44): `demo.py --image labeled_test_set/boot/20261216_210426.jpg
+  --weights E04_best.pt --device cpu` (local, torch 2.16.0+cpu) printed
+  `sneaker 0.8003 >= tau 0.6050 (accepted)` - the same as the saved E04
+  phone-test prediction for P113; the demo is a wrong but accepted prediction
+  (true class boot), the typical experiment-1 boot error. README 14.4.
+- Release weights checked against saved predictions: E01_best.pt on 30
+  phone-test images reproduced `predictions/phone_test/E01/predictions_T1.csv`
+  with max abs difference < 1e-3.
+- Experiment 3 (augmentation on the new source): not done - out of time
+  (decisions Pending list).
+- Report and slides: kept **local, not committed** (decision D45). Second
+  revision (2026-12-21): shorter, key points only (report 2 pages; slides 5,
+  bullets and figures, 3-min talk); AI-use statement is the initial sentence
+  only: "AI tools were used for code assistance and documentation; all data
+  collection, labelling and design decisions were made by the author."
+- Reproduction snippets for the defense checked in the repo root with the local
+  venv: E04 phone macro-F1 0.3061, E04 drop +0.6118 [0.5587, 0.6727], paired
+  seed 42 +0.2450 [0.1840, 0.3009] - same as the saved files.
+- Defense prep sheet (not in the repo): `defense_prep.md` in the project folder.

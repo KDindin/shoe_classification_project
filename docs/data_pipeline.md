@@ -261,11 +261,13 @@ split (seed 5113): train 17214 | val 4304
 
 ---
 
-## Step 5 (pending) — Training, validation, phone-test evaluation
+## Step 5 (done) - Training, validation, phone-test evaluation
 
-Not started. See README §8–§11. The frozen phone test set (`test-set-v1`) is
-evaluated **once, at the end**, and never used for training, tuning or
-threshold selection.
+Done: runs T01-T02, E01-E06 (experiment 1, main reported results) and
+E07-E12 (experiment 2, exploratory phone-test numbers). See README §11, §14.2,
+§14.3, §14.3b and `docs/training_pipeline.md`. The frozen phone test set
+(`test-set-v1`) was evaluated once for experiment 1 and never used for
+training, tuning or threshold selection.
 
 ---
 

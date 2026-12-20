@@ -164,3 +164,11 @@ outputs/
 predictions_local/
 tmp/
 temp/
+
+# ---------------------------------------------------------------------------
+# Report and defense slides: local deliverables for the Teams submission,
+# not committed to GitHub (decision D45)
+# ---------------------------------------------------------------------------
+reports/final_report.pdf
+slides/defense.pptx
+slides/defense.pdf

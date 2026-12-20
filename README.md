@@ -2,9 +2,8 @@
 
 **Course:** DSSC5113 Final Project — Option A: *Can you trust your model outside the lab?*
 
-**Status:** In progress.
-- **Done:** test set collected, labeled and frozen (`labeled_test_set/`, 209 images, tag `test-set-v1`); public training data audited, reviewed and split (**21,518 images: 17,214 train / 4,304 validation**, seed 5113, `data/`); training/evaluation code (`src/`, `configs/`, `demo.py`); code-test runs T01–T02 and training runs E01–E06 on the ~10,000-image subset (`experiments/`, `notebooks/02_step3_training.ipynb`); final phone-test evaluation once (`results/`, `predictions/`, `reports/figures/`) — §11; failure-analysis gallery (`reports/failure_gallery.csv`, `reports/figures/failure_gallery.png`) — §11.6; experiment 2 data (new `boot` / `sandal` source, v2 split `data/*_v2.csv`), training runs E07–E12 and their evaluation (`experiments/`, `results/`, `predictions/`, `notebooks/03_experiment2_new_source.ipynb`) - §11.5 (exploratory phone-test numbers).
-- **Pending:** one-command demo test on a new image; model weight download links; report and slides.
+**Status:** Complete (deliverables).
+- **Done:** test set collected, labeled and frozen (`labeled_test_set/`, 209 images, tag `test-set-v1`); public training data audited, reviewed and split (**21,518 images: 17,214 train / 4,304 validation**, seed 5113, `data/`); training/evaluation code (`src/`, `configs/`, `demo.py`); code-test runs T01-T02 and training runs E01-E06 on the ~10,000-image subset (`experiments/`, `notebooks/02_step3_training.ipynb`); final phone-test evaluation once (`results/`, `predictions/`, `reports/figures/`) - §11; failure-analysis gallery (`reports/failure_gallery.csv`, `reports/figures/failure_gallery.png`) - §11.6; experiment 2 data (new `boot` / `sandal` source, v2 split `data/*_v2.csv`), training runs E07-E12 and their evaluation (`experiments/`, `results/`, `predictions/`, `notebooks/03_experiment2_new_source.ipynb`) - §11.5 (exploratory phone-test numbers); model weights published as GitHub Release `weights-v1` (12 checkpoints, links and SHA-256 in [`models/README.md`](models/README.md)); one-command demo tested on a phone photo (§14.4); report PDF (2 pages) and defense slides (5 slides) are kept locally for the submission and are not committed (decision D45).
 
 ---
 
@@ -516,6 +515,8 @@ Status: data (§11.5 above), runs E07–E12 and evaluation done; experiment-2 ar
 
 ### 11.6 Failure analysis (experiment 1, phone test)
 
+> Note: this section and `failure_gallery.png` describe experiment 1. Experiment 2 (§11.5) later added a new source for `boot` and `sandal`: on the E10–E12 ResNet-18 models phone F1 is 0.58 ± 0.06 for `boot` and 0.13 ± 0.06 for `sandal`, so the `src2_only_class` group below shows the experiment-1 state, not the final state of the project.
+
 Built from the saved phone-test predictions of the best experiment-1 run (ResNet-18, seed 42, E04: 209 photos, 135 errors) — no model was re-run. Script: `src/failure_gallery.py` (`python -m src.failure_gallery --experiment E04`); outputs: `reports/failure_gallery.csv` (one row per error: image ID, true class, predicted class, confidence, accepted / abstained, cause, note) and `reports/figures/failure_gallery.png` (contact sheet, six examples per cause group). The per-image cause and note are in `reports/failure_gallery_notes.csv` (assigned by looking at the photos); the script assigns the groups `boot` / `sandal` → `src2_only_class` first, then the visual cause from the notes file, with a rule-based fallback (confusable class pair → `look_alike`, else `other`).
 
 All 135 phone-test errors of E04 by cause (82 of them were **accepted** by the selective threshold τ = 0.605, 53 abstained):
@@ -587,9 +588,9 @@ shoe_classification_project/
 ├── experiments/              # experiment_log.csv, notes.md, <experiment_id>/ (runs; checkpoints not committed)
 ├── predictions/              # validation/<id>/predictions.csv, phone_test/<id>/predictions.csv
 ├── results/                  # <id>/summary.json, summary.csv, tables.md, bootstrap CI tables
-├── reports/                  # figures/, failure_gallery.csv, failure_gallery_notes.csv, final_report.pdf
-├── slides/                   # defense.pdf
-├── models/                   # README with weight download links (weights are not committed)
+├── reports/                  # figures/, failure_gallery.csv, failure_gallery_notes.csv (+ local final_report.pdf, not committed)
+├── slides/                   # local defense.pptx / defense.pdf (not committed; submitted via Teams)
+├── models/                   # README with weight download links + SHA-256 (weights: GitHub Release weights-v1, not committed)
 ├── notebooks/                # completed Kaggle notebooks with outputs (see notebooks/README.md)
 │   ├── 01_step2_data_preparation.ipynb
 │   └── 02_step3_training.ipynb
@@ -680,6 +681,19 @@ python demo.py --image path/to/shoe.jpg --weights experiments/E04/best.pt
 ```
 
 Loads the model and class mapping, applies the documented deterministic preprocessing, prints the predicted class and class probabilities, and applies the validation-selected temperature and selective-prediction threshold (`results/<id>/summary.json`) to return either a class prediction or an abstention message. It does not need test labels.
+
+**Demo test (done 2026-12-21, local CPU, torch 2.16.0).** `python demo.py --image labeled_test_set/boot/20261216_210426.jpg --weights E04_best.pt --device cpu` (the E04 checkpoint downloaded from the release; the photo is P113, `boot`):
+
+```text
+Model:        resnet18 (experiment E04)
+Prediction:   sneaker  (confidence 0.8003)
+  sneaker      0.8003
+  clog         0.1142
+  ballet_flat  0.0578
+ABSTENTION CHECK: accepted (confidence 0.8003 >= tau 0.6050)
+```
+
+The output equals the saved E04 phone-test prediction for P113 (`predictions/phone_test/E04/predictions.csv`: `sneaker`, confidence 0.800305) — the demo path gives the same numbers as the final evaluation. The prediction is a wrong but confident one (true class `boot`), the typical `boot` error of experiment 1 (§11.6).
 
 ## 15. Privacy and data handling
 

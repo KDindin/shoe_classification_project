@@ -59,8 +59,16 @@ the defence slides ("why did you do X?").
 | D41 | 2026-12-20 | Not done: upscaling `src2` images and synthetic background replacement of `src2` images | upscaling 136×102 adds no new pixels (no new detail); background replacement keeps the low-detail object and changes the source style the model is tested against | README §11.5 |
 | D42 | 2026-12-22 | Experiment 2 is **complete**: runs E07–E12 evaluated (Kaggle Tesla T4, 2026-12-20); artifacts committed without weights (`.pt` files stay out of the repo). No further data change made - the experiment-1 numbers (E01–E06) remain the main reported results; experiment-2 phone numbers are exploratory (D40) | results in README §11.5; `experiments/E07…E12`, `results/E07…E12`, `predictions/*/E07…E12`, `notebooks/03_experiment2_new_source.ipynb` | README §11.5, `experiments/notes.md` |
 
+## Deliverables decisions
+
+| # | Date | Decision | Why / evidence | Where recorded |
+|---:|---|---|---|---|
+| D43 | 2026-12-21 | Model weights are published as **one GitHub Release `weights-v1`** (12 assets `E01_best.pt` … `E12_best.pt`, the best checkpoint of every reported run; no `last.pt`, no test-run T01/T02 checkpoints); the `.pt` files stay out of Git history | deliverable "a link to trained weights" without large files in Git; same asset set for both experiments | `models/README.md` (links, sizes, SHA-256) |
+| D44 | 2026-12-21 | One-command demo tested locally on a phone photo with the release checkpoint `E04_best.pt`; the printed probabilities equal the saved E04 phone-test prediction for that photo | proves the demo path matches the final evaluation and the released weights are the evaluated ones | README §14.4 |
+| D45 | 2026-12-21 | Report = `reports/final_report.pdf` (2 pages: what was done, architectures/loss/system design, experiments and results with CIs, error analysis, negative results, reproducibility, AI-use statement); slides = `slides/defense.pptx` (5 slides) with `slides/defense.pdf` copy; both built from the saved result files; **not committed to GitHub** (kept local for the Teams submission) | required deliverables: PDF 1–2 pages, at most 5 slides | `reports/`, `slides/` |
+| D46 | 2026-12-21 | Experiment 3 (augmentation on the new source) **not done** — out of time; recorded as an open option, not a result | experiment-2 results already answer the boot/sandal question (§11.5) | this table, README §11.5 |
+
 ## Pending
 
-- Demo test; weights release; report and slides.
-- Experiment 3 (augmentation on the new source) — not decided; an open option, to be decided based on the experiment-2 results.
+- Nothing for the submission. Open option (not required): experiment 3 (augmentation on the new source).
 - Near-duplicate (perceptual) check on the training data — optional, not done (only exact SHA-256 dedup was done).
