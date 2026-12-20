@@ -1,0 +1,65 @@
+{
+  "experiment_id": "T02",
+  "seed": 42,
+  "config_path": "/kaggle/working/shoe_classification_project/configs/resnet18.yaml",
+  "config": {
+    "model": "resnet18",
+    "model_id": "resnet18_imagenet1k_v1",
+    "pretrained": true,
+    "weights": "IMAGENET1K_V1",
+    "num_classes": 7,
+    "stages": {
+      "frozen": {
+        "epochs": 1,
+        "learning_rate": 0.001,
+        "weight_decay": 0.0001,
+        "optimizer": "adamw",
+        "batch_size": 32
+      },
+      "finetune": {
+        "epochs": 1,
+        "learning_rate": 0.0001,
+        "weight_decay": 0.0001,
+        "optimizer": "adamw",
+        "batch_size": 32
+      }
+    },
+    "seed": 42,
+    "loss": "cross_entropy",
+    "label_smoothing": 0.0,
+    "scheduler": "none",
+    "early_stopping": {
+      "monitor": "val_macro_f1",
+      "patience": 7,
+      "min_delta": 0.0005
+    },
+    "deterministic": true,
+    "num_workers": 4,
+    "pin_memory": true,
+    "experiment_id": "E04",
+    "notes": "ResNet-18 fine-tuned, seed 42",
+    "data_limit": {
+      "max_per_class_train": 600,
+      "max_per_class_val": 150
+    }
+  },
+  "change": null,
+  "env": {
+    "timestamp": "2026-12-20 11:52:20",
+    "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "hostname": "da722786af30",
+    "torch": "2.11.0+cu130",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "cudnn_version": 92700,
+    "gpu": "Tesla T4",
+    "gpu_memory_gb": 14.56,
+    "deterministic_mode": "torch.use_deterministic_algorithms(warn_only=True); cudnn.deterministic=True",
+    "torchvision": "0.26.0+cu130",
+    "numpy": "2.1.3",
+    "pillow": "13.0.0",
+    "scikit_learn": "1.6.1"
+  }
+}

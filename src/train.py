@@ -4,10 +4,10 @@ Trains one model (scratch CNN or ResNet-18) with one seed on the fixed
 train/val split and saves everything that belongs to the run:
 
   experiments/<experiment_id>/config.json         full config + env record
+  experiments/<experiment_id>/env.json            environment + pip freeze
   experiments/<experiment_id>/history.json        per-epoch train/val loss + metrics
   experiments/<experiment_id>/metrics_val.json    final validation metrics (best epoch)
   experiments/<experiment_id>/val_predictions.csv val logits/probs/predictions (best ckpt)
-  experiments/<experiment_id>/env_<id>.json       environment + pip freeze (also in config)
   experiments/<experiment_id>/best.pt             best checkpoint (weights, NOT committed)
   experiments/<experiment_id>/last.pt             last-epoch checkpoint (not committed)
 
@@ -451,6 +451,8 @@ def main(argv=None):
             node = node[p]
         node[parts[-1]] = v
     seed = int(args.seed if args.seed is not None else cfg.get("seed", 42))
+    cfg["experiment_id"] = args.experiment_id
+    cfg["seed"] = seed
 
     # optional size-limited runs (stratified subset of the SAME split files)
     if args.max_per_class_train is not None or args.max_per_class_val is not None:
@@ -464,7 +466,6 @@ def main(argv=None):
 
     env = collect_env()
     write_json(out_dir / "env.json", env)
-    write_json(out_dir / f"env_{args.experiment_id}.json", env)
     write_json(out_dir / "config.json", {
         "experiment_id": args.experiment_id,
         "seed": seed,
@@ -504,6 +505,7 @@ def main(argv=None):
         ).strip(" |")
 
     status = "ok"
+    log_row["status"] = "running"   # overwritten below; never left empty in the log
     try:
         res = train_one(cfg, args.experiment_id, seed, out_dir, image_root=args.train_root)
         log_row.update({
@@ -519,6 +521,10 @@ def main(argv=None):
         if model_name.lower().startswith("resnet"):
             log_row["epochs"] = f"{cfg.get('stages', {}).get('frozen', {}).get('epochs', 0)}+{cfg.get('stages', {}).get('finetune', {}).get('epochs', 0)} (ran {res['epochs_run']})"
         print(json_dumps(res), flush=True)
+    except KeyboardInterrupt:
+        log_row["status"] = "interrupted"
+        log_row["notes"] = (str(log_row.get("notes", "")) + " | interrupted (KeyboardInterrupt)").strip(" |")
+        raise
     except Exception as e:
         status = "failed"
         log_row.update({"status": status, "notes": (str(log_row.get("notes", "")) + f" | error: {e}").strip(" |")})

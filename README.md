@@ -305,7 +305,7 @@ Implemented in `src/models.py`; settings in `configs/scratch_cnn.yaml`, `configs
 4. Stage 2 (*finetune*): backbone unfrozen, all layers, smaller learning rate — 20 epochs, AdamW lr 0.0001.
 5. Best checkpoint = highest validation macro-F1 across both stages.
 
-11,180,103 parameters; the torchvision version and weight enum are recorded in every run's `env_*.json` / `config.json`.
+11,180,103 parameters; the torchvision version and weight enum are recorded in every run's `env.json` / `config.json`.
 
 ### 9.3 Loss and training settings
 

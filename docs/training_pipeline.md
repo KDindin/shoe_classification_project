@@ -42,7 +42,7 @@ Code details:
 ## 3. Outputs of one training run
 
 `experiments/<experiment_id>/`:
-`config.json` (full config + environment), `env.json` / `env_<id>.json`
+`config.json` (full config + environment), `env.json`
 (Python, torch, torchvision, CUDA, GPU, `pip freeze`), `history.json`
 (per epoch: train/val loss, val accuracy, val macro-F1, lr, time),
 `metrics_val.json`, `val_predictions.csv`, `best.pt`, `last.pt`.
@@ -112,8 +112,27 @@ Bugs found and fixed during the smoke test:
    (replaced by picklable transform classes);
 4. `confidence` string vs float comparison in the accepted column.
 
+## 7a. First GPU runs (Kaggle Tesla T4, 2026-12-20) — code test on the ~5,000 subset
+
+Runs: T01 (scratch CNN, 3 epochs) and T02 (ResNet-18, 1 frozen + 1 finetune epoch)
+with `--max-per-class-train 600 --max-per-class-val 150` (4,200 train / 1,050 val).
+Results and artifacts: `experiments/notes.md`, `experiments/experiment_log.csv`,
+`experiments/T01/`, `experiments/T02/`.
+
+Bugs found and fixed on the first GPU runs:
+1. `out_dir / "env_" + id + ".json"` path concatenation (operator precedence) —
+   changed to an f-string (commit ae88925);
+2. the model was never moved to the GPU (`model.to(device)` missing in `train_one`
+   and `predict_logits`) — `RuntimeError: Input type ... and weight type ... should
+   be the same`; fixed (commit 5c88f9b);
+3. experiment log: an interrupted run left the `status` field empty and the YAML
+   `experiment_id` was not overwritten by `--experiment-id`; fixed — status is
+   `running` → `ok` / `failed` / `interrupted`, `cfg.experiment_id` set from the
+   command line.
+
 ## 8. Pending
 
-- GPU training runs E01–E06 (Kaggle / Colab); `src/plots.py` not yet run on real results.
+- GPU training runs E01–E06 on the ~10,000-image subset (7,000 train / 2,961 val);
+  `src/plots.py` not yet run on real results.
 - Exact dependency pins in `requirements.txt` after the first run (`env_*.json` holds `pip freeze`).
 - Final phone-test evaluation (run once, after all training), comparison tables, figures.

@@ -42,12 +42,11 @@ the defence slides ("why did you do X?").
 | D29 | 2026-12-20 | ECE: 15 equal confidence bins, `bin = clip(floor(conf*15), 0, 14)`, `conf == 1.0` in last bin | plan §11.2 | `src/calibration.py` |
 | D30 | 2026-12-20 | Selective threshold `τ` on temperature-scaled validation probabilities: smallest `τ` with validation selective accuracy ≥ 0.95, else highest selective accuracy among `τ` with coverage ≥ 0.25 | plan §12: threshold on validation only | `src/selective_prediction.py` |
 | D31 | 2026-12-20 | Bootstrap CIs: 5,000 iterations, seed 5113, percentile 2.5/97.5; paired (same phone indices) for ResNet−scratch, independent resampling for domain drop | plan §10.4–10.5 | `src/utils.py`, `src/compare.py` |
-| D32 | 2026-12-20 | `requirements.txt` holds version ranges until the first Kaggle GPU run records exact versions in `env_*.json` | avoid invented pins | `requirements.txt` |
+| D32 | 2026-12-20 | `requirements.txt` pinned to the versions recorded by the first Kaggle GPU run (`env.json` → `pip_freeze`: torch 2.11.0, torchvision 0.26.0, numpy 2.1.3, Pillow 13.0.0, scikit-learn 1.6.1, PyYAML 6.0.3, pandas 2.3.3, matplotlib 3.10.0, seaborn 0.13.2, scipy 1.16.3, tqdm 4.67.3) | exact versions in a run record | `requirements.txt` |
 | D33 | 2026-12-20 | Reported runs use a **stratified per-class subset** of the same split files: ≥ 1,000 train images per class, ~10,000 images total including validation (`--max-per-class-train 1000 --max-per-class-val 430` → 7,000 train / 2,961 val = 9,961). Full split (17,214 / 4,304) remains in `data/` | time constraints; class-balanced; split files untouched | `src/dataset.py` (`stratified_cap`), README §7, §14.2 |
 | D34 | 2026-12-20 | A smaller ~5,000-image subset (600 train + 150 val per class → 5,250) is used first to test and calibrate the code before the final ~10,000 runs | validate code and timing cheaply | README §14.2 |
 
 ## Pending
 
-- GPU training runs E01–E06; final phone-test evaluation; calibration / selective-prediction results.
-- Pin exact dependency versions after the first run.
+- GPU training runs E04–E06; final phone-test evaluation; calibration / selective-prediction results.
 - Near-duplicate (perceptual) check on the training data — optional, not done (only exact SHA-256 dedup was done).
